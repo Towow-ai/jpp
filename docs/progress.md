@@ -40,7 +40,7 @@ An independent run on the frozen directory measured 164.9 MB cold and 99.3 MB wa
 
 另一轮读取冻结目录，新版首次、再次分别为 164.9 MB 和 99.3 MB。用收件台现行规则将两版结果转换成财务记录后，除去每次运行产生的判断时间，25 行其余字段逐项一致。
 
-A clean release build including the derivation and resident changes repeated the frozen-directory check at **163.8 MB cold and 98.7 MB warm**. All result, answer, provenance and accounting-row comparisons passed again. 三项改动合入后，从公开源码重新编译并复跑，首次峰值 **163.8 MB**，再次 **98.7 MB**，25 行财务结果、判断答案和命中来源再次逐项一致。
+The final release build from `04b65b3a` repeated the frozen-directory check at **164.9 MB cold and 103.3 MB warm**. All result, answer, provenance and accounting-row comparisons passed again. 用三项改动合并后的公开源码 `04b65b3a` 编译并复跑，首次峰值 **164.9 MB**，再次 **103.3 MB**，25 行财务结果、判断答案和命中来源逐项一致。
 
 ## 2026-10-05 (morning): Towow network — the composition cascade gets a budget; 10,000-person joins drop from $0.74 to $0.13 / 通爻网：组合级联有了预算，1 万人时每次接入由 $0.74 降到 $0.13
 
