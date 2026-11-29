@@ -38,14 +38,8 @@ import "../bank/catalog.jpp";
 import "../outcome.jpp";
 import "../compose/carry.jpp";
 
-// 材料的顶层字段名：从数据读出，程序不写死；材料不是记录时为空。只取第 0 项的字段名——各项形状不同时，
-// 别的项独有的字段不会出现在抽模块的提示里（复核 H）
-fn purpose_shape(items) {
-    if len(items) == 0 { [] } else {
-        let c = content(items[0].on);
-        if starts_with(to_json(c), "{") { keys(c) } else { [] }
-    }
-}
+// 材料的顶层字段名由整批共同决定；过程入口也使用这份字段集合。
+fn purpose_shape(items) { derive_shape(items) }
 
 fn purpose_op(cut_name) { if cut_name == "k_ary" { "select" } else if cut_name == "ordered" { "measure" } else { "test" } }
 
@@ -185,7 +179,7 @@ fn purpose_sources(m, preds, items) {
 // 抽模块：一次生成，提示里只有目的与材料的字段名，不含任何一项材料
 fn purpose_modules(purpose, items) {
     let R = derive_rules();
-    let raw = gen(R.purpose_prompt(purpose, purpose_shape(items)), [], 1, 0);
+    let raw = gen(R.purpose_prompt(purpose, derive_shape_hint(items)), [], 1, 0);
     let m = if is_fail(raw) { raw } else if len(raw) == 0 { fail("生成器没有给出模块") } else { derive_spec(raw[0]) };
     if is_fail(m) || !starts_with(to_json(m), "{") { {ok: false, why: "parse", m: {}} } else { {ok: true, why: "", m: m} }
 }

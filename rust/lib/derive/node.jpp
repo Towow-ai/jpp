@@ -29,6 +29,26 @@ fn derive_bracefree(t) { len(regex_find(t, "[{}]")) == 0 }
 // （B84：计算出的键并入来源）会把整张列表的来源并进取出的值，一个条目的题会挂上别的条目的来源出口。
 fn derive_idx(xs) { fold(xs, [], fn(acc, x) { append(acc, len(acc)) }) }
 
+// 整批材料的顶层字段与出现次数。非记录计入总项数但不贡献字段；字段值为 unit 也算出现。
+// keys/sort 给出与输入顺序无关的稳定结果，嵌套记录不会展开。
+fn derive_shape_counts(items) {
+    fold(items, {}, fn(acc, it) {
+        let row = content(it.on);
+        if !starts_with(to_json(row), "{") { acc } else {
+            fold(keys(row), acc, fn(counts, k) {
+                with(counts, k, if has(counts, k) { counts[k] + 1 } else { 1 })
+            })
+        }
+    })
+}
+
+fn derive_shape(items) { sort(keys(derive_shape_counts(items))) }
+
+fn derive_shape_hint(items) {
+    let counts = derive_shape_counts(items);
+    map(sort(keys(counts)), fn(k) { k + "（" + text(counts[k]) + "/" + text(len(items)) + " 条）" })
+}
+
 // 条目可带语境 ctx（B0478：作者入口的语境模块进状态 ctx 槽）；不带时状态与改前相同
 fn derive_state(item, extra) {
     let b0 = if has(item, "ref") { with(extra, "ref", item.ref) } else { extra };

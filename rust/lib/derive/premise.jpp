@@ -49,13 +49,8 @@ fn premise_stride(items, k0) {
     }
 }
 
-// 材料项的顶层字段名（第 0 项；不是记录时为空）
-fn premise_shape(items) {
-    if len(items) == 0 { [] } else {
-        let c = content(items[0].on);
-        if starts_with(to_json(c), "{") { keys(c) } else { [] }
-    }
-}
+// 与目的入口共用整批的顶层字段集合。
+fn premise_shape(items) { derive_shape(items) }
 
 // 样本取值（②）：每条 JSON 截到 premise_value_chars 字
 fn premise_values(items) {
@@ -213,7 +208,7 @@ fn premise_settle(pend) {
 fn premise_round(purpose, preds, items, opts, dropped0, cands) {
     let R = derive_rules();
     let shape = premise_shape(items);
-    let raw = gen(R.premise_prompt(purpose, preds, shape, premise_values(items),
+    let raw = gen(R.premise_prompt(purpose, preds, derive_shape_hint(items), premise_values(items),
                                      map(filter(dropped0, fn(d) { d.reason == "no_split" }), fn(d) { d.q }),
                                      map(filter(dropped0, fn(d) { d.reason == "evidence_not_premise" }), fn(d) { d.q }),
                                      fold(cands, [], fn(acc, c) { concat(acc, map(c.over, fn(o) { text(o) })) })), [], R.premise_max, 0);
