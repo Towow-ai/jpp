@@ -8,7 +8,7 @@ z0886_drive.rs 的闭包端口同一套（虚构的「挑供应商」「数轴�
 
     cd 地基/rust-jpp && cargo build -p jpp && python3 examples/fixtures/build-fixtures.py [purpose-run|purpose-drive]
 
-不带参数两个都重建。会覆盖 examples/fixtures/purpose-run.json、purpose-drive.json。
+不带参数两个都检查。已有固定观察与生成输出会保留，按当前程序缺少的项增补；若夹具不存在则从空文件生成。
 """
 import json
 import os
@@ -121,9 +121,14 @@ TARGETS = {
 def build(name):
     t = TARGETS[name]
     out = os.path.join(HERE, name + ".json")
-    fx = {"description": f"Synthetic fixed observations for {name}.jpp (construction check only; not model evaluation). "
-                         f"Built by build-fixtures.py.",
-          "observations": [], "generations": []}
+    if os.path.exists(out):
+        with open(out, encoding="utf-8") as f:
+            fx = json.load(f)
+    else:
+        fx = {"description": f"Synthetic fixed observations for {name}.jpp (construction check only; not model evaluation). "
+                             "Built by build-fixtures.py. Added labeled observations reuse the original synthetic answers "
+                             "for deterministic regression only; they are not live model observations.",
+              "observations": [], "generations": []}
     for _ in range(2000):
         with open(out, "w", encoding="utf-8") as f:
             json.dump(fx, f, ensure_ascii=False, indent=1)
