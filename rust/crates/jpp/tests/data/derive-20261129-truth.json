@@ -1,0 +1,19 @@
+{
+  "purpose": "判断每条风险记录是否明确提出可执行的处理措施。",
+  "question": "这条风险记录是否明确提出了可执行的处理措施？",
+  "labels": {"yes": "记录提出了可执行的风险处理措施", "no": "记录没有提出可执行的风险处理措施"},
+  "items": [
+    {"id": "01", "description": "风险：交货可能延误。回应：每天复核排期，并启用备用产线。", "truth": true},
+    {"id": "02", "description": "风险：交货可能延误。回应：情况值得关注，后续再讨论。", "truth": false},
+    {"id": "03", "description": "风险：零件短缺。回应：向第二家供应商下单采购。", "truth": true},
+    {"id": "04", "description": "风险：零件短缺。回应：大家对此都有认识。", "truth": false},
+    {"id": "05", "description": "风险：服务器过载。回应：增加备用服务器并分流请求。", "truth": true, "mitigation_detail": "增加备用服务器"},
+    {"id": "06", "description": "风险：服务器过载。回应：预计压力会很大。", "truth": false, "mitigation_detail": "尚无措施"},
+    {"id": "07", "description": "风险：数据丢失。回应：每天备份并每周测试恢复。", "truth": true, "owner": "运维组"},
+    {"id": "08", "description": "风险：数据丢失。回应：希望不会发生。", "truth": false, "owner": "运维组"},
+    {"id": "09", "description": "风险：培训参与率低。回应：安排两场线上培训并发送提醒。", "truth": true, "mitigation_detail": "线上培训"},
+    {"id": "10", "description": "风险：培训参与率低。回应：需要提高参与率。", "truth": false, "mitigation_detail": "尚无措施"},
+    {"id": "11", "description": "风险：预算超支。回应：暂停非必要采购并逐周核对支出。", "truth": true, "owner": "财务组"},
+    {"id": "12", "description": "风险：预算超支。回应：目前没有处理方案。", "truth": false, "owner": "财务组"}
+  ]
+}
