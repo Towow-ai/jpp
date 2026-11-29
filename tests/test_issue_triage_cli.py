@@ -26,6 +26,7 @@ data = json.loads(path('--input').read_text())
 rows = data['rows']
 out = []
 pending = []
+dropped = []
 events = []
 for i, row in enumerate(rows):
     ident = row['id']
@@ -35,9 +36,11 @@ for i, row in enumerate(rows):
                     'already': 'bug report', 'unresolved': None,
                     'tie-review': 'documentation problem',
                     'rejudge-tie': 'bug report', 'fail-gate': 'bug report',
-                    'fail-baseline': None}.get(ident, 'bug report')
+                    'fail-baseline': None, 'fail-dropped': None}.get(ident, 'bug report')
         if ident in ('unresolved', 'fail-baseline'):
             pending.append({'pos': i, 'cause': 'budget' if ident == 'fail-baseline' else 'tie'})
+        if ident == 'fail-dropped':
+            dropped.append({'pos': i, 'exit': 'unsure(absent)'})
         out.append({'id': ident, 'category': category, 'initial_key': key, 'resolved_keys': []})
         if ident == 'already':
             events.append({'entry': {'Enrich': {'of': [key], 'got': True}}})
@@ -58,14 +61,13 @@ for i, row in enumerate(rows):
         declared = 'hush-evidence-category'
     else:
         raise SystemExit('unknown program')
-    if ident != 'missing-primary':
-        events.append({'entry': {'Judge': {'key': key, 'calib_ref': {'declared': declared},
-                                            'call': i + 1, 'tokens': 1, 'cost': 0.000000042,
-                                            'reused_from': None}}})
-report = {'status': 'returned', 'value': {'rows': out, 'pending': pending, 'dropped': []},
+    receipt_key = 'unrelated-' + ident if ident == 'missing-primary' else key
+    events.append({'entry': {'Judge': {'key': receipt_key, 'calib_ref': {'declared': declared},
+                                        'call': i + 1, 'tokens': 1, 'cost': 0.000000042,
+                                        'reused_from': None}}})
+report = {'status': 'returned', 'value': {'rows': out, 'pending': pending, 'dropped': dropped},
           'cost': {'calls': len(rows) + int(any(r['id'] == 'extra-call' for r in rows)),
-                   'tokens': len(rows) - int(any(r['id'] == 'missing-primary' for r in rows)),
-                   'usd': (len(rows) - int(any(r['id'] == 'missing-primary' for r in rows))) * 0.000000042}}
+                   'tokens': len(rows), 'usd': len(rows) * 0.000000042}}
 path('--output').write_text(json.dumps(report))
 path('--ledger-out').write_text('\n'.join(json.dumps(e) for e in events) + '\n')
 '''
@@ -146,6 +148,12 @@ class IssueTriageCommandTest(unittest.TestCase):
 
     def test_missing_primary_judgment_remains_a_failure(self):
         proc, out = self.run_command(['missing-primary'], '--queue', 'bug-priority')
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertFalse((out / 'result.json').exists())
+        self.assertTrue(any(out.rglob('ledger.jsonl')))
+
+    def test_dropped_technical_exit_remains_a_failure(self):
+        proc, out = self.run_command(['fail-dropped'], '--queue', 'bug-priority')
         self.assertNotEqual(proc.returncode, 0)
         self.assertFalse((out / 'result.json').exists())
         self.assertTrue(any(out.rglob('ledger.jsonl')))
