@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>通爻网络 · 共享世界</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<main class="viewer" id="selected-event" data-event-id="" data-version="" data-status="empty">
+  <canvas id="world" aria-label="三维协作网络状态"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><div class="brand-name">共享世界</div><div class="brand-kicker">SHARED WORLD / EVENT REPLAY</div></div>
+    </div>
+    <div class="source-lockup"><span class="source-dot"></span><span id="source-note">真实事件状态 · 合成场景坐标</span></div>
+    <button class="play-button" id="play-toggle" type="button" aria-label="播放"><span class="play-icon">▶</span><span class="play-label">播放</span></button>
+  </header>
+
+  <aside class="event-panel panel">
+    <div class="eyebrow"><span>事件记录</span><span id="frame-count">— / —</span></div>
+    <div class="event-title-row"><h1 id="event-label">等待第一条状态</h1><span id="event-status" class="status-badge">等待</span></div>
+    <div class="event-identifiers">
+      <span id="event-id">—</span><span class="identifier-separator">·</span><span>世界版本 <b id="event-version">—</b></span>
+    </div>
+    <div class="event-time"><span class="time-mark"></span><span>事件时间</span><strong id="event-time">—</strong><span id="event-phase">等待连接</span></div>
+    <div class="summary-grid">
+      <div><span>在场成员</span><strong id="member-count">0</strong></div>
+      <div><span>协作方案</span><strong id="proposal-count">0</strong></div>
+      <div><span>本次动作</span><strong id="action-count">0</strong></div>
+    </div>
+    <section class="list-section">
+      <div class="section-heading"><h2>成员</h2><span>MEMBERS</span></div>
+      <div id="member-list" class="member-list"><div class="empty-list">等待状态数据</div></div>
+    </section>
+  </aside>
+
+  <aside class="state-panel panel">
+    <section class="list-section first-list">
+      <div class="section-heading"><h2>协作方案</h2><span>PROPOSALS</span></div>
+      <div id="proposal-list" class="proposal-list"><div class="empty-list">等待状态数据</div></div>
+    </section>
+    <details class="list-section action-section">
+      <summary class="section-heading"><h2>事件动作</h2><span id="action-section-count">ACTIONS</span></summary>
+      <div id="action-list" class="action-list"><div class="empty-list">等待状态数据</div></div>
+    </details>
+  </aside>
+
+  <div class="world-legend">
+    <span><i class="legend-dot needs-info"></i>待补信息</span>
+    <span><i class="legend-dot ready"></i>已成案</span>
+    <span><i class="legend-dot blocked"></i>停止</span>
+    <span><i class="legend-dot withdrawn"></i>撤回</span>
+  </div>
+  <div class="camera-hint"><span class="mouse-glyph">↔</span>拖动旋转 <span>·</span> 滚轮缩放 <span>·</span> 双击复位</div>
+
+  <footer class="timeline-panel panel">
+    <div class="timeline-controls">
+      <button id="previous-event" class="step-button" type="button" aria-label="上一条">←</button>
+      <button id="next-event" class="step-button" type="button" aria-label="下一条">→</button>
+      <div class="timeline-copy"><span class="eyebrow">事件时间线</span><strong id="timeline-caption">等待状态数据</strong></div>
+    </div>
+    <div class="timeline-track-wrap">
+      <input id="timeline" type="range" min="0" max="0" value="0" aria-label="选择事件帧">
+      <div id="timeline-labels" class="timeline-labels"><span>等待事件</span></div>
+    </div>
+    <div class="timeline-end"><span id="timeline-position">0 / 0</span><span id="timeline-live" class="timeline-live"><i></i><span id="connection-status">离线重放</span></span></div>
+  </footer>
+</main>
+<script>/*__DATA__*/</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

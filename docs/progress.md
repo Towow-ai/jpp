@@ -2,6 +2,12 @@
 
 Updated: 2026-11-29.
 
+## 2026-11-29 · Matching events in the 3D world / 撮合事件进入三维世界
+
+Five synthetic participants joined a local run of the existing matching engine. In Chromium, the same five host checkpoints reached the WebGL scene while the producer was running. A request for more information, a three-person plan, a change in delivery capacity and withdrawal were visible in the event trace. All five settled matching states and active world objects agreed with a fresh calculation. A late result from the earlier attempt could not restore the withdrawn plan.
+
+浏览器先连接，再启动撮合。补料让三人方案成立，配送条件变化使它受阻，发起人退出后剩下的两人方案也撤回。另一组合作全程保持草案。五个检查点的事件 ID 和版本逐条对上实时画面；场景中的判断与生成端口均使用本地固定夹具。[运行与回放 / Run and replay](experiments/matching-world.md)
+
 ## 2026-11-29 · Automatic evidence retrieval on 800 issues / 800 条工单自动取正文
 
 On the same 800 closed issues, the default handler retrieved 21 bodies. It raised correct classifications from 500 to 513 while increasing wrong classifications from 272 to 279. Unresolved issues fell from 28 to eight. Accuracy among answered issues stayed at 64.77%. Supplying every body produced 566 correct. The separately authored retrieval policy produced 543.

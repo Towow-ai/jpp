@@ -45,6 +45,8 @@ The primary B–A comparison gained 13 correct answers and lost zero, among 800 
 
 默认取料让全体工单的答对率提高 1.625 个百分点。原来已经答错的 272 条一条也没纠正，改善来自未决工单转为作答。直接给正文和作者策略只作描述。直接给正文相对仅标题让 95 条从不正确变为正确，同时让 29 条从正确变为不正确。作者策略另有 23 条未能决定是否取正文。
 
+Of the 272 issues for which the title produced an incorrect answer, 78 became correct when the body was always supplied. Conversely, of the 500 correct title answers, adding the body made 17 wrong and 12 unresolved. 在标题已经给出错误答案的 272 条中，直接给正文纠正了 78 条；在标题原本答对的 500 条中，给正文后有 17 条答错、12 条转为未决。这组事后逐条计数说明，只在未决时取料，会漏掉一批有机会靠正文纠正的答案。
+
 The CLI recorded 800, 0, 802 and 911 fresh calls for A, B, C and D respectively. B reused observations already paid for in A and C. D included runtime diagnostic calls. Total estimated cost was USD 0.17215 from the profile and recorded tokens. We preserved all issue text, including 194 bodies in C exceeding the profile's tested 1,800-token context range. The sample has equal counts across four maintainer labels drawn from 14 repositories. Costs and accuracy from these cached runs need that context.
 
 正文没有截短。直接给正文组中，194 条超过画像已验证的 1,800 token 语境长度。默认组这次新增付费调用为零，因为标题和正文读数已由另外两组取得。总费用是按画像单价和运行时记录估算的金额。四组各取一批 50 条用账本离线重放，完整返回值一致，新增调用均为零。[匿名逐条结果 / Anonymous per-issue outcomes](issue-evidence-scores.csv)
