@@ -373,6 +373,122 @@ fn peek(m) -> Record !{judge} {
 fn plain(m) -> Record !{} { {ok: true} }
 "#;
 
+/// 常驻内置可以被普通用户方法遮蔽；执行和传递方法分别按真实绑定推断。
+#[test]
+fn 常驻内置同名方法仍按用户绑定推断() {
+    for name in ["source", "await_source", "peek", "settled", "progress"] {
+        let src = format!(
+            r#"
+budget {{calls: 2, cost: 0, depth: 8}};
+fn {name}(m) !{{judge}} {{
+    handle(cut(judge(state(m), test("行吗", "fixture"))),
+        {{act: fn() {{ m }}, ignore: fn() {{ m }}, unsure: fn(cause) {{ m }}}})
+}}
+fn direct(m) !{{}} {{ {name}(m) }}
+fn mapped(ms) !{{}} {{ map(ms, {name}) }}
+fn apply(m, f) {{ f(m) }}
+fn forwarded(m) !{{}} {{ apply(m, {name}) }}
+fn make() !{{}} {{ {name} }}
+fn boxed() !{{}} {{ {{go: {name}}} }}
+fn returned(m) !{{}} {{ make()(m) }}
+fn from_field(m) !{{}} {{ boxed().go(m) }}
+fn keep(fs) !{{}} {{ append(fs, {name}) }}
+fn parameter(m, {name}) !{{}} {{ {name}(m) }}
+parameter(mat({{x: 1}}), {name})
+"#
+        );
+        let report = check_source(name, &src);
+        for func in [
+            "direct",
+            "mapped",
+            "forwarded",
+            "returned",
+            "from_field",
+            "parameter",
+        ] {
+            assert!(
+                report.diagnostics.iter().any(|d| d.rule == "E-effect"
+                    && d.message.starts_with(func)
+                    && d.message.contains("judge")),
+                "{name} 的 {func} 调用了用户方法：\n{}",
+                report.render()
+            );
+        }
+        for func in ["make", "boxed", "keep"] {
+            assert!(
+                !report
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.rule == "E-effect" && d.message.starts_with(func)),
+                "{name} 的 {func} 只传递方法：\n{}",
+                report.render()
+            );
+        }
+    }
+}
+
+/// 同名方法在不同块里互不污染，也不能把未被遮蔽的常驻内置当成用户方法。
+#[test]
+fn 常驻内置及同名用户方法按各自作用域解析() {
+    let src = r#"
+budget {calls: 2, cost: 0, depth: 8};
+fn effectful() !{} {
+    fn peek(m) !{judge} {
+        handle(cut(judge(state(m), test("行吗", "fixture"))),
+            {act: fn() { m }, ignore: fn() { m }, unsure: fn(cause) { m }})
+    }
+    map([], peek)
+}
+fn pure() !{} {
+    fn peek(m) !{} { m }
+    map([], peek)
+}
+fn builtin_direct() !{} { peek("input") }
+fn builtin_value() !{} { map(["input"], peek) }
+0
+"#;
+    let report = check_source("同名作用域", src);
+    assert!(
+        report.diagnostics.iter().any(|d| d.rule == "E-effect"
+            && d.message.starts_with("effectful")
+            && d.message.contains("judge")),
+        "effectful 应当推断出 judge：\n{}",
+        report.render()
+    );
+    for func in ["pure", "builtin_direct", "builtin_value"] {
+        assert!(
+            !report
+                .diagnostics
+                .iter()
+                .any(|d| d.rule == "E-effect" && d.message.starts_with(func)),
+            "{func} 不该受另一个作用域的 peek 影响：\n{}",
+            report.render()
+        );
+    }
+}
+
+/// 内置高阶函数名被用户函数遮蔽时，不能强加内置 map 的方法位。
+#[test]
+fn 遮蔽内置高阶函数遵循用户函数体() {
+    let src = format!(
+        "budget {{calls: 1, cost: 0, depth: 8}};{POLY_BASE}
+fn map(xs, f) !{{}} {{ xs }}
+fn keep(xs) !{{}} {{ map(xs, peek) }}
+0"
+    );
+    assert_clean("用户 map 只接收方法", &check_source("遮蔽 map", &src));
+
+    let called = src.replace("fn map(xs, f) !{} { xs }", "fn map(xs, f) { f(xs) }");
+    let report = check_source("遮蔽 map 并调用", &called);
+    assert!(
+        report.diagnostics.iter().any(|d| d.rule == "E-effect"
+            && d.message.starts_with("keep")
+            && d.message.contains("judge")),
+        "用户 map 实际调用方法时仍要推断 judge：\n{}",
+        report.render()
+    );
+}
+
 /// 同一个高阶函数用在两处、一处传纯方法一处传带 judge 的方法：**纯的那处不该背 judge**。
 ///
 /// 这是效应多态与单态并集的分水岭。单态实现把一个形参的效应行取所有调用点的并集，

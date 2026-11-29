@@ -122,13 +122,10 @@ impl Checker<'_> {
             let ExprKind::Name(callee) = function.kind() else {
                 return;
             };
-            let Some(ids) = self.by_name.get(callee) else {
+            let Some(id) = self.function_id(callee, function.expr()) else {
                 return;
             };
-            if ids.len() != 1 {
-                return;
-            }
-            for (k, param) in self.functions[ids[0]].params.iter().enumerate() {
+            for (k, param) in self.functions[id].params.iter().enumerate() {
                 let Some(t) = &param.annotation else { continue };
                 let Some((Some(row), _)) = t.as_method() else {
                     continue;
@@ -166,11 +163,8 @@ impl Checker<'_> {
     pub(crate) fn arg_effects(&self, a: &Expr) -> Option<(String, BTreeSet<String>)> {
         match a.kind() {
             ExprKind::Name(g) => {
-                let ids = self.by_name.get(g)?;
-                if ids.len() != 1 {
-                    return None;
-                }
-                let f = &self.functions[ids[0]];
+                let id = self.function_id(g, Some(a))?;
+                let f = &self.functions[id];
                 let row = match &f.declared {
                     Some(d) => d.iter().cloned().collect(),
                     None if !f.row.open() => f.row.concrete.clone(),
@@ -217,13 +211,9 @@ impl Checker<'_> {
             let ExprKind::Name(callee) = function.kind() else {
                 return;
             };
-            let Some(ids) = self.by_name.get(callee) else {
+            let Some(id) = self.function_id(callee, function.expr()) else {
                 return;
             };
-            if ids.len() != 1 {
-                return;
-            }
-            let id = ids[0];
             if self.functions[id].row.vars.is_empty() {
                 return;
             }
@@ -451,16 +441,23 @@ impl Checker<'_> {
                 function,
                 arguments,
             } => {
-                let callee = match function.kind() {
+                let builtin_callee = function
+                    .name()
+                    .filter(|n| self.is_builtin_reference(n, function.expr()));
+                match function.kind() {
                     ExprKind::Name(n) => {
-                        row.absorb(&self.row_of_callee(n, &arguments, owner, known));
-                        Some(n)
+                        row.absorb(&self.row_of_callee(
+                            n,
+                            function.expr(),
+                            &arguments,
+                            owner,
+                            known,
+                        ));
                     }
                     // 当场造当场调：体内的效应确实会发生
                     ExprKind::Function(f) => {
                         let inner = owner.without(f.parameters.iter().map(|p| p.name.as_str()));
                         row.absorb(&self.row_of_block(&f.body, &inner, known));
-                        None
                     }
                     // `g(…)(x)`：g 返回的方法会被调用——方法经**返回值**传递时契约不丢
                     ExprKind::Call {
@@ -471,7 +468,7 @@ impl Checker<'_> {
                             row.absorb(&self.row_of_expr(fe, owner, known));
                         }
                         match inner_f.kind() {
-                            ExprKind::Name(g) => match self.returned_row(g) {
+                            ExprKind::Name(g) => match self.returned_row(g, inner_f.expr()) {
                                 Some((id, ret)) => row.absorb(&self.instantiate(
                                     &ret,
                                     id,
@@ -483,7 +480,6 @@ impl Checker<'_> {
                             },
                             _ => row.opaque = true,
                         }
-                        None
                     }
                     // `g(…).字段(x)`：记录字段上的方法会被调用——方法经**记录字段**传递时契约不丢
                     ExprKind::Field { value, field } => {
@@ -495,7 +491,7 @@ impl Checker<'_> {
                                 function: gf,
                                 arguments: gargs,
                             } => match gf.kind() {
-                                ExprKind::Name(g) => match self.field_row(g, field) {
+                                ExprKind::Name(g) => match self.field_row(g, gf.expr(), field) {
                                     Some((id, fr)) => {
                                         row.absorb(&self.instantiate(&fr, id, &gargs, owner, known))
                                     }
@@ -505,22 +501,21 @@ impl Checker<'_> {
                             },
                             _ => row.opaque = true,
                         }
-                        None
                     }
                     _ => {
                         if let Some(fe) = function.expr() {
                             row.absorb(&self.row_of_expr(fe, owner, known));
                         }
                         row.opaque = true;
-                        None
                     }
-                };
+                }
                 // 落在已知高阶位上的方法会被调用
-                let positions: Vec<usize> = callee.map(method_positions).unwrap_or_default();
+                let positions: Vec<usize> =
+                    builtin_callee.map(method_positions).unwrap_or_default();
                 for (k, a) in arguments.iter().enumerate() {
                     if positions.contains(&k) {
                         row.absorb(&self.invoked(a, owner, known));
-                    } else if callee == Some("handle") && k == 1 {
+                    } else if builtin_callee == Some("handle") && k == 1 {
                         if let ExprKind::Record(arms) = a.kind() {
                             for (_, v) in arms {
                                 row.absorb(&self.invoked(v, owner, known));
@@ -560,16 +555,42 @@ impl Checker<'_> {
         row
     }
 
+    /// 名字检查趟保存了被遮蔽的引用；形式节点则一定是内置。
+    pub(crate) fn is_builtin_reference(&self, n: &str, reference: Option<&Expr>) -> bool {
+        is_builtin(n) && reference.is_none_or(|e| !self.shadowed_builtins.contains_key(&e.id))
+    }
+
+    /// 对遮蔽内置的名字使用最近的词法绑定；其他名字沿用既有的唯一名称推导。
+    pub(crate) fn function_id(&self, n: &str, reference: Option<&Expr>) -> Option<usize> {
+        let ids = self.by_name.get(n)?;
+        if is_builtin(n) {
+            let node = self.shadowed_builtins.get(&reference?.id)?.as_ref()?;
+            return ids
+                .iter()
+                .copied()
+                .find(|&i| self.functions[i].node == *node);
+        }
+        (ids.len() == 1).then(|| ids[0])
+    }
+
     /// 被调者是个名字时，这次调用的效应行
     pub(crate) fn row_of_callee(
         &self,
         n: &str,
+        reference: Option<&Expr>,
         arguments: &[&Expr],
         owner: &Owner,
         known: &Known,
     ) -> Row {
-        if let Some(eff) = builtin_effect(n) {
-            return Row::effect(eff);
+        if self.is_builtin_reference(n, reference) {
+            return builtin_effect(n).map_or_else(Row::default, Row::effect);
+        }
+        let binding = reference.and_then(|e| self.shadowed_builtins.get(&e.id));
+        if matches!(binding, Some(Some(_))) {
+            let Some(id) = self.function_id(n, reference) else {
+                return Row::opaque();
+            };
+            return self.instantiate(&self.base_row(id), id, arguments, owner, known);
         }
         // 类型标注自己带了效应行：契约跟着类型走
         if let Some(row) = known.get(n) {
@@ -588,17 +609,15 @@ impl Checker<'_> {
         if let Some(k) = owner.params.get(n) {
             return Row::var(owner.id, *k);
         }
-        if is_builtin(n) {
-            return Row::default();
+        if binding.is_some() {
+            // 绑定存在但不是静态已知的方法，不能借用别处的同名方法或内置。
+            return Row::opaque();
         }
-        let Some(ids) = self.by_name.get(n) else {
+        let Some(id) = self.function_id(n, reference) else {
             return Row::opaque();
         };
-        if ids.len() != 1 {
-            return Row::opaque();
-        }
-        let base = self.base_row(ids[0]);
-        self.instantiate(&base, ids[0], arguments, owner, known)
+        let base = self.base_row(id);
+        self.instantiate(&base, id, arguments, owner, known)
     }
 
     /// 已知函数对调用者露出的行：标注是上界（它自己在定义处被核），没标就用推断出来的确定部分
@@ -656,7 +675,7 @@ impl Checker<'_> {
                 row
             }
             // 具名方法：这里没有实参可给，它自己的效应变量只能退成未知
-            ExprKind::Name(n) => self.row_of_callee(n, &[], owner, known),
+            ExprKind::Name(n) => self.row_of_callee(n, Some(a), &[], owner, known),
             _ => {
                 let mut row = self.row_of_expr(a, owner, known);
                 row.opaque = true;
@@ -666,25 +685,24 @@ impl Checker<'_> {
     }
 
     /// 这个函数返回的是不是一个方法值；是的话它的行是什么（`(函数 id, 行)`）
-    pub(crate) fn returned_row(&self, n: &str) -> Option<(usize, Row)> {
-        let ids = self.by_name.get(n)?;
-        if ids.len() != 1 {
-            return None;
-        }
-        self.functions[ids[0]].returns.clone().map(|r| (ids[0], r))
+    pub(crate) fn returned_row(&self, n: &str, reference: Option<&Expr>) -> Option<(usize, Row)> {
+        let id = self.function_id(n, reference)?;
+        self.functions[id].returns.clone().map(|r| (id, r))
     }
 
     /// 这个函数返回的记录里，某个字段是不是静态认得出的方法值
-    pub(crate) fn field_row(&self, n: &str, field: &str) -> Option<(usize, Row)> {
-        let ids = self.by_name.get(n)?;
-        if ids.len() != 1 {
-            return None;
-        }
-        self.functions[ids[0]]
+    pub(crate) fn field_row(
+        &self,
+        n: &str,
+        reference: Option<&Expr>,
+        field: &str,
+    ) -> Option<(usize, Row)> {
+        let id = self.function_id(n, reference)?;
+        self.functions[id]
             .fields
             .get(field)
             .cloned()
-            .map(|r| (ids[0], r))
+            .map(|r| (id, r))
     }
 
     /// 结果位上的记录字面量里，哪些字段是方法值
@@ -726,11 +744,10 @@ impl Checker<'_> {
                 if let Some(Some(effects)) = known.get(n) {
                     return Some(Row::of(effects.iter()));
                 }
-                let ids = self.by_name.get(n)?;
-                if ids.len() != 1 {
-                    return None;
+                if self.is_builtin_reference(n, Some(e)) {
+                    return Some(builtin_effect(n).map_or_else(Row::default, Row::effect));
                 }
-                Some(self.base_row(ids[0]))
+                Some(self.base_row(self.function_id(n, Some(e))?))
             }
             ExprKind::Function(f) => {
                 let inner = owner.without(f.parameters.iter().map(|p| p.name.as_str()));

@@ -40,6 +40,9 @@ impl Checker<'_> {
                             name.clone(),
                             f.parameters.iter().map(|p| p.annotation.clone()).collect(),
                         );
+                        scope.functions.insert(name.clone(), f.id);
+                    } else {
+                        scope.functions.remove(name);
                     }
                     self.shadow(name, *span);
                 }
@@ -57,6 +60,7 @@ impl Checker<'_> {
                             .map(|p| p.annotation.clone())
                             .collect(),
                     );
+                    scope.functions.insert(name.clone(), function.id);
                     self.shadow(name, *span);
                 }
                 Statement::Expr(_) => {}
@@ -204,6 +208,12 @@ impl Checker<'_> {
             ExprKind::Name(n) => {
                 if self.resolves_to_builtin(scopes, n) {
                     return Kind::Other;
+                }
+                if is_builtin(n)
+                    && let Some(scope) = scopes.iter().rev().find(|s| s.declared.contains_key(n))
+                {
+                    self.shadowed_builtins
+                        .insert(e.id, scope.functions.get(n).copied());
                 }
                 match self.lookup(scopes, n) {
                     Some(k) => {

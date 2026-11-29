@@ -342,6 +342,8 @@ struct Scope {
     declared: HashMap<String, Kind>,
     /// 绑定到具名方法的，留下参数表：调用点据此核参数个数与字面量类型
     signatures: HashMap<String, Vec<Option<Type>>>,
+    /// 绑定到具名方法的节点号，供效应推导区分同名内置与用户方法。
+    functions: HashMap<String, jpp_ir::key::NodeId>,
     /// 带类型标注的绑定：`Fn¹`（捕获了未决责任）不能当 `Fnω` 用
     annotations: HashMap<String, Type>,
     /// 已经走过的绑定。语句位置的直接引用只能看见这些。
@@ -353,6 +355,7 @@ impl Scope {
         Scope {
             declared: HashMap::new(),
             signatures: HashMap::new(),
+            functions: HashMap::new(),
             annotations: HashMap::new(),
             defined: HashSet::new(),
         }
@@ -443,6 +446,8 @@ struct Checker<'a> {
     out: Vec<Diagnostic>,
     functions: Vec<FuncInfo>,
     by_name: HashMap<String, Vec<usize>>,
+    /// 遮蔽内置的名字引用；值为最近的用户方法节点，或非方法绑定。
+    shadowed_builtins: HashMap<jpp_ir::key::NodeId, Option<jpp_ir::key::NodeId>>,
     /// 判定为读数的表达式节点（按地址标记，不依赖 Span 唯一）
     readings: HashSet<*const Expr>,
     /// `!{…}` 里有认不得的名字的函数：它们的标注不参与差集核对
@@ -456,6 +461,7 @@ impl<'a> Checker<'a> {
             out: vec![],
             functions: vec![],
             by_name: HashMap::new(),
+            shadowed_builtins: HashMap::new(),
             readings: HashSet::new(),
             bad_effect_decl: HashSet::new(),
         }
