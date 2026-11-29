@@ -288,6 +288,8 @@ struct 跑出 {
     ctxs: Vec<String>,
     /// 判断器收到的全部题面，按收到的顺序
     asked: Vec<String>,
+    /// 判断器收到的完整题，用于核对题面、标签及对应身份。
+    questions: Vec<Question>,
     /// 判断器每次调用收到的题面（一次调用一组）
     批: Vec<Vec<String>>,
     /// 运行报告
@@ -351,11 +353,14 @@ fn 跑_源(src: &str, tie_t: Option<i64>, gap: Option<i64>, effect: bool) -> 跑
     let c2 = ctxs.clone();
     let asked = Rc::new(RefCell::new(Vec::<String>::new()));
     let a2 = asked.clone();
+    let questions = Rc::new(RefCell::new(Vec::<Question>::new()));
+    let q2 = questions.clone();
     let 批 = Rc::new(RefCell::new(Vec::<Vec<String>>::new()));
     let b2 = 批.clone();
     let ports = Ports::new()
         .with(FnPort::judge("fixed-0", move |s, qs| {
             a2.borrow_mut().extend(qs.iter().map(|q| q.text.clone()));
+            q2.borrow_mut().extend(qs.iter().map(|q| (*q).clone()));
             b2.borrow_mut()
                 .push(qs.iter().map(|q| q.text.clone()).collect());
             if qs.iter().any(|q| q.text.contains("下一步最该做的动作")) {
@@ -408,6 +413,7 @@ fn 跑_源(src: &str, tie_t: Option<i64>, gap: Option<i64>, effect: bool) -> 跑
     let gen_calls = gen_calls.borrow().clone();
     let ctxs = ctxs.borrow().clone();
     let asked = asked.borrow().clone();
+    let questions = questions.borrow().clone();
     let 批 = 批.borrow().clone();
     let report = json!({"budget": out.budget.as_ref().map(|b| json!({"exhausted": b.exhausted, "unsent": b.unsent})),
                         "selections": out.selections, "unsure_default": out.unsure_default,
@@ -446,6 +452,7 @@ fn 跑_源(src: &str, tie_t: Option<i64>, gap: Option<i64>, effect: bool) -> 跑
         gens,
         ctxs,
         asked,
+        questions,
         批,
         report,
         gen_calls,
@@ -1787,7 +1794,7 @@ fn 去键(v: &Json) -> Json {
 
 /// 一种配置下与库偏移无关的逐拍输出：动作题式、逐拍判断（动作题、S、缩小那组）的 (题式, 状态, 读数)、行、语境、
 /// 默认链报告行与 pending（去键）；没有取法时另记全部判断
-fn 跨库快照(lib: &str, 前置: &str, 全否: bool) -> Json {
+fn 跨库快照(lib: &str, 前置: &str, 全否: bool) -> (Json, Vec<Question>) {
     let r = 带开关跑(&全判否, 全否, false, || {
         带开关跑(&选中间判断, true, false, || {
             跑_源(&驱动程序_库(lib, "", 2000, 前置), Some(0), None, false)
@@ -1807,7 +1814,7 @@ fn 跨库快照(lib: &str, 前置: &str, 全否: bool) -> Json {
                 .collect::<Vec<_>>()
         )
     };
-    json!({
+    let snapshot = json!({
         "act_form": h,
         "step_judges": 序(判断序列(&r.ledger, &qs)),
         "all_judges": if 前置.is_empty() { 序(判断序列(&r.ledger, &[])) } else { Json::Null },
@@ -1815,17 +1822,21 @@ fn 跨库快照(lib: &str, 前置: &str, 全否: bool) -> Json {
         "ctxs": r.ctxs,
         "unsure_default": 去键(&r.report["unsure_default"]),
         "pending": 去键(&r.value["pending"]),
-    })
+    });
+    (snapshot, r.questions)
 }
 
-/// 4.z 是同库对照（预注册 §3）：done、fallback 缺省时，新库的逐拍输出与第三圈的库（26bc0d008 的 lib/derive）逐字相同——
-/// 动作题式、逐拍判断的状态与读数、行、语境、默认链报告行、pending；没有取法时连全部判断都相同（有取法时新库多出的只是
-/// 出题阶段派生计分途径、唤出 S′ 与它的闸门判断）。第三圈那一份录在 tests/fixtures/z0886_r3_snapshot.json：
+/// 4.z（预注册 §3）：先用冻结的 derive-22 库逐字核对第三圈快照，再检查当前库逐拍行为。
+/// 当前自动派生的是非题带了标签，题式、校准及题身份有意变化；只转换下面列明的题哈希及其位置，状态、读数与顺序不得变。
+/// 有取法时出题会多派生计分途径及闸门判断，所以按原测试保留逐拍判断，而不比较全部判断。
+/// 第三圈那一份录在 tests/fixtures/z0886_r3_snapshot.json：
 /// 重录时把 26bc0d008 的 lib/derive 拷到 lib/derive_r3，`JPP_R3_SNAPSHOT=record` 跑这条，录完删掉拷贝
 #[test]
-fn 第四圈_缺省时与第三圈库逐字相同() {
+fn 第四圈_缺省保持第三圈行为并精确核对题身份变化() {
     let path =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/z0886_r3_snapshot.json");
+    // 这是原样封存的 derive-22，不是按当前代码重录的第三圈结果。
+    let 冻结库 = "../tests/replay/derive-pre-20261129/src/lib/derive";
     let 配置 = [
         ("无取法", "", false),
         ("有取法", 规则取法, false),
@@ -1834,7 +1845,7 @@ fn 第四圈_缺省时与第三圈库逐字相同() {
     if std::env::var("JPP_R3_SNAPSHOT").is_ok_and(|v| v == "record") {
         let mut m = serde_json::Map::new();
         for (名, 前置, 全否) in 配置 {
-            m.insert(名.to_string(), 跨库快照("derive_r3", 前置, 全否));
+            m.insert(名.to_string(), 跨库快照("derive_r3", 前置, 全否).0);
         }
         std::fs::write(
             &path,
@@ -1843,20 +1854,124 @@ fn 第四圈_缺省时与第三圈库逐字相同() {
         .unwrap();
     }
     let want: Json = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let 字段 = [
+        "act_form",
+        "step_judges",
+        "all_judges",
+        "rows",
+        "ctxs",
+        "unsure_default",
+        "pending",
+    ];
+    let mut 当前快照 = Vec::new();
     for (名, 前置, 全否) in 配置 {
-        let got = 跨库快照("derive", 前置, 全否);
+        let (冻结, 旧题) = 跨库快照(冻结库, 前置, 全否);
+        let (got, 新题) = 跨库快照("derive", 前置, 全否);
         let w = &want[名];
-        for k in [
-            "act_form",
-            "step_judges",
-            "all_judges",
-            "rows",
-            "ctxs",
-            "unsure_default",
-            "pending",
-        ] {
-            assert_eq!(got[k], w[k], "[{名}] {k}");
+        for k in 字段 {
+            assert_eq!(冻结[k], w[k], "[{名}] 冻结库对第三圈：{k}");
         }
+        let mut expected = 冻结.clone();
+        if 前置.is_empty() {
+            // 无取法的 17 个判断中，只有这五个位置的题身份因标签改变；第 7、15 项是同一题在不同状态下的判断。
+            let 映射 = [
+                (
+                    7,
+                    "b07a761b636df072e651a1fd",
+                    "dbbf75a30042dd25e3dde5f8",
+                    "离目标还远吗？",
+                    "1f9d7b810c7bc67cb59e67d0",
+                    "d21e9d2dbe034bf2667c8d7b",
+                    "是：离目标还远吗？",
+                    "否：离目标还远吗？",
+                ),
+                (
+                    11,
+                    "89998a29d374fc63ae1c7fae",
+                    "fbaa90311db1dfb42e2a3282",
+                    "就这份材料来说，下一步做「left」是在做「往目标走」这件事吗？",
+                    "4ec575f183d637e9ec2eeda2",
+                    "70390c61bdc58dbd753dce57",
+                    "题面所述情况成立",
+                    "题面所述情况不成立",
+                ),
+                (
+                    12,
+                    "b9b7e1d03b36399ddf9cc7ee",
+                    "4cbd7a98c6c2cbe60b4fc4ad",
+                    "就这份材料来说，下一步做「right」是在做「往目标走」这件事吗？",
+                    "4ec575f183d637e9ec2eeda2",
+                    "70390c61bdc58dbd753dce57",
+                    "题面所述情况成立",
+                    "题面所述情况不成立",
+                ),
+                (
+                    13,
+                    "ea7bf8e588bc56f634ec8294",
+                    "ff7f444d5fffbfffa30b6fe5",
+                    "就这份材料来说，下一步做「wait」是在做「往目标走」这件事吗？",
+                    "4ec575f183d637e9ec2eeda2",
+                    "70390c61bdc58dbd753dce57",
+                    "题面所述情况成立",
+                    "题面所述情况不成立",
+                ),
+                (
+                    15,
+                    "b07a761b636df072e651a1fd",
+                    "dbbf75a30042dd25e3dde5f8",
+                    "离目标还远吗？",
+                    "1f9d7b810c7bc67cb59e67d0",
+                    "d21e9d2dbe034bf2667c8d7b",
+                    "是：离目标还远吗？",
+                    "否：离目标还远吗？",
+                ),
+            ];
+            for (位置, 旧哈希, 新哈希, 题面, 旧题式, 新题式, 是, 否) in 映射 {
+                let 旧 = 旧题
+                    .iter()
+                    .find(|q| q.hash == 旧哈希)
+                    .expect("冻结库缺旧题");
+                let 新 = 新题
+                    .iter()
+                    .find(|q| q.hash == 新哈希)
+                    .expect("当前库缺新题");
+                assert_eq!(旧.text, 题面);
+                assert_eq!(新.text, 题面);
+                assert_eq!(旧.labels, None);
+                assert_eq!(
+                    新.labels.as_ref().map(|l| (l.yes.as_str(), l.no.as_str())),
+                    Some((是, 否))
+                );
+                assert_eq!(旧.form_hash.as_deref(), Some(旧题式));
+                assert_eq!(新.form_hash.as_deref(), Some(新题式));
+                assert_eq!(旧.calib, format!("purpose:{旧题式}"));
+                assert_eq!(新.calib, format!("purpose:{新题式}"));
+                let mut 对齐 = 新.clone();
+                对齐.hash = 旧.hash.clone();
+                对齐.form_hash = 旧.form_hash.clone();
+                对齐.calib = 旧.calib.clone();
+                对齐.labels = None;
+                assert_eq!(&对齐, 旧, "第 {位置} 条题的其他字段");
+                assert_eq!(expected["all_judges"][位置][0], 旧哈希);
+                assert_eq!(got["all_judges"][位置][0], 新哈希);
+                expected["all_judges"][位置][0] = json!(新哈希);
+            }
+        }
+        for k in 字段 {
+            assert_eq!(got[k], expected[k], "[{名}] 当前库逐拍对照：{k}");
+        }
+        当前快照.push(got);
+    }
+    // 同一版本内对比默认值的有、无取法，防止跨版本身份转换掩盖 drive 自身回归。
+    for k in [
+        "act_form",
+        "step_judges",
+        "rows",
+        "ctxs",
+        "unsure_default",
+        "pending",
+    ] {
+        assert_eq!(当前快照[0][k], 当前快照[1][k], "当前库有/无取法：{k}");
     }
 }
 
