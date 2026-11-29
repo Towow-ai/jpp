@@ -31,6 +31,10 @@ fn derive_spec_bad(s) {
     }
     else if has(s, "evidence") && !starts_with(to_json(s.evidence), "[") { "parse" }
     else if has(s, "presupposition") && !starts_with(to_json(s.presupposition), "\"") { "parse" }
+    else if has(s, "labels") && s.labels != unit &&
+            (s.op != "test" || !starts_with(to_json(s.labels), "{") || len(keys(s.labels)) != 2 ||
+             !has(s.labels, "yes") || !has(s.labels, "no") ||
+             !starts_with(to_json(s.labels.yes), "\"") || !starts_with(to_json(s.labels.no), "\"")) { "parse" }
     else { "" }
 }
 
@@ -38,7 +42,8 @@ fn derive_spec_bad(s) {
 fn derive_spec_extra(s) {
     let a = if has(s, "presupposition") { {presupposition: s.presupposition} } else { {} };
     let b = if has(s, "evidence") { with(a, "evidence", s.evidence) } else { a };
-    let c = if has(s, "request") { with(b, "request", s.request) } else { b };
+    let c0 = if has(s, "request") { with(b, "request", s.request) } else { b };
+    let c = if has(s, "labels") && s.labels != unit { with(c0, "labels", s.labels) } else { c0 };
     // 程度题的档位（两个入口同一段第⓪段收同一形状，Z0511 复核返修）
     if s.op == "measure" { with(c, "scale", map(s.scale, fn(x) { text(x) })) } else { c }
 }

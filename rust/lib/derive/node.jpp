@@ -17,8 +17,13 @@ fn derive_calib(opts) { if has(opts, "calib") { opts.calib } else { "derive" } }
 // 每个题式一个标签，派生题的 calib_ref 写题式键；题库里同一题式上岗的线，下次运行派生出同一道题时 cut 取得到。
 fn derive_form(op, template, extra, opts) {
     let pre = derive_calib(opts);
-    let f0 = form(op, template, with(extra, "calib", pre));
-    form(op, template, with(extra, "calib", pre + ":" + f0.hash))
+    // 只给派生的、没有自带标签的是非题补正反描述；显式标签原样保留。
+    // 含参数槽的题式共享身份，标签不能直接照抄带占位符的模板。
+    let desc = if derive_bracefree(template) { {yes: "是：" + template, no: "否：" + template} }
+               else { {yes: "题面所述情况成立", no: "题面所述情况不成立"} };
+    let ex = if op == "test" && !has(extra, "labels") { with(extra, "labels", desc) } else { extra };
+    let f0 = form(op, template, with(ex, "calib", pre));
+    form(op, template, with(ex, "calib", pre + ":" + f0.hash))
 }
 
 // 模板里不能有字面花括号（会被读成槽）

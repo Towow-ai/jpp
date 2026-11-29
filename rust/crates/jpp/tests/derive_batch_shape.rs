@@ -6,23 +6,28 @@ use serde_json::{Value, json};
 use std::cell::RefCell;
 
 fn sample(reverse: bool) -> Vec<Value> {
-    let data: Value = serde_json::from_str(include_str!("data/derive-20261129-truth.json")).unwrap();
+    let data: Value =
+        serde_json::from_str(include_str!("data/derive-20261129-truth.json")).unwrap();
     let mut items = data["items"].as_array().unwrap().clone();
     for item in &mut items {
         item.as_object_mut().unwrap().remove("truth");
     }
-    if reverse { items.reverse(); }
+    if reverse {
+        items.reverse();
+    }
     items
 }
 
 fn program(items: &[Value]) -> String {
     let json_string = serde_json::to_string(&serde_json::to_string(items).unwrap()).unwrap();
-    format!(r#"import "../../lib/derive/purpose.jpp";
+    format!(
+        r#"import "../../lib/derive/purpose.jpp";
 budget {{calls: 500, cost: 0, depth: 8192}};
 let rows = parse_json({json_string});
 let items = map(rows, fn(row) {{ {{on: mat(row)}} }});
 let r = purpose_run("判断每条风险记录是否明确提出可执行的处理措施。", items, {{sample: 1, judge_diag: false}});
-{{value: r.value, pending: r.pending, detail: r.detail}}"#)
+{{value: r.value, pending: r.pending, detail: r.detail}}"#
+    )
 }
 
 fn run(items: &[Value]) -> (Value, Vec<String>) {
@@ -49,27 +54,47 @@ fn run(items: &[Value]) -> (Value, Vec<String>) {
 }
 
 fn field_summary(prompt: &str) -> &str {
-    prompt.split("字段：").nth(1).unwrap().split('。').next().unwrap()
+    prompt
+        .split("字段：")
+        .nth(1)
+        .unwrap()
+        .split('。')
+        .next()
+        .unwrap()
 }
 
 #[test]
 fn purpose_and_premise_see_the_same_sorted_counts_for_the_whole_batch() {
     let (v, forward) = run(&sample(false));
     let (_, reverse) = run(&sample(true));
-    let purpose = |ps: &[String]| ps.iter().find(|p| p.contains("拆成出题守则")).unwrap().clone();
-    let premise = |ps: &[String]| ps.iter().find(|p| p.contains("字面前提题")).unwrap().clone();
+    let purpose = |ps: &[String]| {
+        ps.iter()
+            .find(|p| p.contains("拆成出题守则"))
+            .unwrap()
+            .clone()
+    };
+    let premise = |ps: &[String]| {
+        ps.iter()
+            .find(|p| p.contains("字面前提题"))
+            .unwrap()
+            .clone()
+    };
     let p1 = purpose(&forward);
     let p2 = purpose(&reverse);
     let pr1 = premise(&forward);
     let pr2 = premise(&reverse);
-    let expected = "description（12/12 条）、id（12/12 条）、mitigation_detail（4/12 条）、owner（4/12 条）";
+    let expected =
+        "description（12/12 条）、id（12/12 条）、mitigation_detail（4/12 条）、owner（4/12 条）";
     assert!(p1.contains(expected), "{p1}");
     assert_eq!(p1, p2);
     assert_eq!(field_summary(&pr1), expected);
     assert_eq!(field_summary(&pr1), field_summary(&pr2));
     assert!(!p1.contains("truth"));
     assert!(!pr1.contains("truth"));
-    assert_eq!(v["detail"]["premise"]["code"][0]["spec"]["field"], "mitigation_detail");
+    assert_eq!(
+        v["detail"]["premise"]["code"][0]["spec"]["field"],
+        "mitigation_detail"
+    );
     assert_eq!(v["detail"]["premise"]["excluded"], 8);
 }
 

@@ -141,6 +141,9 @@ pub struct FormSpec {
     pub presupposition: Option<String>,
     #[serde(default)]
     pub request: Option<String>,
+    /// 与题式的二元答案描述同一身份；旧记录不带时哈希不变。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub labels: Option<jpp_value::value::TestLabels>,
 }
 
 impl FormSpec {
@@ -151,6 +154,9 @@ impl FormSpec {
             "measure" => Op::Measure,
             o => return Err(format!("题式 op 只能是 test/select/measure，收到 {o:?}")),
         };
+        if self.labels.is_some() && op != Op::Test {
+            return Err("答案 labels 只用于 test 题式".to_string());
+        }
         let f = Form::new(
             op,
             &self.template,
@@ -159,7 +165,8 @@ impl FormSpec {
             self.evidence.clone(),
             self.presupposition.clone(),
             self.request.clone(),
-        )?;
+        )?
+        .with_labels(self.labels.clone());
         Ok(CalibStore::form_key(&f.hash))
     }
 }

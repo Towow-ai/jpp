@@ -27,7 +27,7 @@ fn derive_module_rules() {
 }
 
 fn derive_rules() { {
-    version: "derive-23",
+    version: "derive-24",
 
     // 拿不准时可能缺的信息类别（裁定五十一）：按派生类型给，写进派生题式的 lacks，默认链的第二级候选。
     // 类别用守则模块的词；改这里要改 version
@@ -64,7 +64,8 @@ fn derive_rules() { {
         + "请提出更字面、更容易从材料里直接判断的下一道题，写成 JSON 对象，一个候选一个对象："
         + "{\"op\": \"test\" 或 \"select\", \"text\": 题面, \"over\": [候选…]（select 才有）, "
         + "\"presupposition\": 前提（可省）, \"evidence\": [要用到的参照槽，如 \"ref\"]（可省）, "
-        + "\"request\": 请求（可省；是非题 \"whether\"，K 选一 \"one\"）}。题面里不要用花括号。"
+        + "\"request\": 请求（可省；是非题 \"whether\"，K 选一 \"one\"），"
+        + "\"labels\": {\"yes\": 答是的含义, \"no\": 答否的含义}（是非题可省）}。题面里不要用花括号。"
         + derive_module_rules()
     },
 
@@ -100,7 +101,8 @@ fn derive_rules() { {
         + "\"scale\": [从低到高的档…]（measure 才有）, \"presupposition\": 前提（可省）, "
         + "\"evidence\": [要用到的参照槽，如 \"ref\"]（可省）, "
         + "\"request\": 这道题的请求（可省；是非题 \"whether\"，K 选一 \"one\"，程度题 \"degree\"；"
-        + "与上面模块里谓词的 one / all 不是一回事，那是每个条目要几个答案）}。题面里不要用花括号。"
+        + "与上面模块里谓词的 one / all 不是一回事，那是每个条目要几个答案），"
+        + "\"labels\": {\"yes\": 答是的含义, \"no\": 答否的含义}（是非题可省）}。题面里不要用花括号。"
         + derive_module_rules()
     },
     // 补模块：目的没说的模块由系统补什么（来源记 system），今天补不上的记 missing 并写明归哪一条
@@ -133,7 +135,7 @@ fn derive_rules() { {
         + "每道前提应当让一部分条目满足、一部分不满足；照样本看全都满足或全都不满足的，不要写。"
         + "只看某个字段的取值就能定的（字段有没有、是否等于某值、数值大小、列表里有没有某一项、文字里有没有某段字），"
         + "写成代码谓词 {\"op\": \"code\", \"field\": 字段名, \"check\": \"has\" 或 \"eq\" 或 \"ne\" 或 \"lt\" 或 \"le\" 或 \"gt\" 或 \"ge\" 或 \"contains\", \"value\": 值（has 不要）, \"if_false\": 见下}，"
-        + "由代码判，不交给判断器；要理解意思才能定的，写成是非题 {\"op\": \"test\", \"text\": 题面, \"if_false\": 见下}。"
+        + "由代码判，不交给判断器；要理解意思才能定的，写成是非题 {\"op\": \"test\", \"text\": 题面, \"labels\": {\"yes\": 答是的含义, \"no\": 答否的含义}（可省）, \"if_false\": 见下}。"
         + "每道都要写 if_false：这道前提不成立时，目的会落到哪个候选。"
         + (if len(cands) == 0 { "目的没有列出候选，if_false 一律写 {\"falls_to\": \"unanswerable\"}。" }
            else { "落到某个候选就写 {\"falls_to\": \"candidate\", \"value\": 候选原文}，候选原文照下列逐字抄一个（"

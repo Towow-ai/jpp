@@ -242,7 +242,8 @@ fn premise_round(purpose, preds, items, opts, dropped0, cands) {
             if bad != "" {
                 derive_node(id, items[0], test("（坏候选）" + to_json(content(raw[k])), derive_calib(popts)), with(base, "bad", bad))
             } else {
-                derive_node(id, items[0], fill(derive_form("test", text(s.text), {lacks: R.lacks.premise}, popts), {}), base)
+                let extra = if has(s, "labels") && s.labels != unit { {lacks: R.lacks.premise, labels: s.labels} } else { {lacks: R.lacks.premise} };
+                derive_node(id, items[0], fill(derive_form("test", text(s.text), extra, popts), {}), base)
             }
         });
         let gm = if len(nodes) == 0 { unit } else { derive_gate_memo(nodes, with(popts, "width", len(nodes)), derive_memo0()) };

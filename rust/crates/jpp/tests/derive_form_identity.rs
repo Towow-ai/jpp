@@ -148,7 +148,8 @@ fn b_唤出题经题库上岗后_下次运行_cut_用上它的线() {
         "{v1}"
     );
 
-    // 题库副本：唤出题抄成题式文件（标签随意，form_hash 不含标签），带派生来源提出
+    // 题库副本：唤出题与答案描述一起抄成题式文件；校准名称随意，答案描述进 form_hash。
+    let labels = json!({"yes": format!("是：{唤出题}"), "no": format!("否：{唤出题}")});
     let top = std::env::temp_dir().join(format!("jpp-derive-form-{}", std::process::id()));
     let _ = fs::remove_dir_all(&top);
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -157,7 +158,7 @@ fn b_唤出题经题库上岗后_下次运行_cut_用上它的线() {
     copy_dir(&root.join("lib/bank"), &rj.join("lib/bank"));
     fs::write(
         rj.join("lib/bank/funding_stated.jpp"),
-        format!("let funding_stated = form(\"test\", \"{唤出题}\", {{calib: \"bank-funding-stated\"}});\n"),
+        format!("let funding_stated = form(\"test\", \"{唤出题}\", {{calib: \"bank-funding-stated\", labels: {{yes: {}, no: {}}}}});\n", labels["yes"], labels["no"]),
     )
     .unwrap();
     fs::create_dir_all(top.join("地基/题库")).unwrap();
@@ -230,7 +231,7 @@ fn b_唤出题经题库上岗后_下次运行_cut_用上它的线() {
     let rows: Vec<String> = (0..40)
         .map(|i| {
             let yes = i % 2 == 0;
-            json!({"form": {"op": "test", "template": 唤出题}, "item": format!("l{i}"),
+            json!({"form": {"op": "test", "template": 唤出题, "labels": labels}, "item": format!("l{i}"),
                    "p": if yes { 0.95 } else { 0.05 }, "label": yes, "source": "computed"})
             .to_string()
         })
@@ -333,11 +334,12 @@ fn 题库上岗(
     let rj = top.join("地基/rust-jpp");
     copy_dir(&root.join("bank"), &rj.join("bank"));
     copy_dir(&root.join("lib/bank"), &rj.join("lib/bank"));
+    let labels = json!({"yes": "题面所述情况成立", "no": "题面所述情况不成立"});
     fs::write(
         rj.join(format!("lib/bank/{slug}.jpp")),
         format!(
-            "let {slug} = form(\"test\", {}, {{calib: \"bank-{slug}\"}});\n",
-            json!(template)
+            "let {slug} = form(\"test\", {}, {{calib: \"bank-{slug}\", labels: {{yes: {}, no: {}}}}});\n",
+            json!(template), labels["yes"], labels["no"]
         ),
     )
     .unwrap();
@@ -407,7 +409,7 @@ fn 题库上岗(
         .map(|i| {
             let yes = i % 2 == 0;
             let (k, v) = fills[i % fills.len()];
-            json!({"form": {"op": "test", "template": template}, "fill": {k: v}, "item": format!("l{i}"),
+            json!({"form": {"op": "test", "template": template, "labels": labels}, "fill": {k: v}, "item": format!("l{i}"),
                    "p": if yes { 0.95 } else { 0.05 }, "label": yes, "source": "computed"})
             .to_string()
         })
