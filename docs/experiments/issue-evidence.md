@@ -17,3 +17,15 @@ The sole primary test compares correctness of B against A on paired issues. Repo
 **Before the live runs / 真机前补记**  
 The issue body is both original material and context for its title. B may fetch the same body once for either request. A request for an external reference has no source in this experiment. Count each kind separately.  
 工单正文同时是原始材料和标题的语境，默认组请求这两类信息均可读取同一正文一次。要求外部参照时无对应来源。三种请求分别计数。
+
+The input file is `bench/dataset.json` from hush commit `f0c9b96395d01dcc261ae7a866e0346aaeb844ad`. 下载后可用上面的 SHA-256 核对数据版本。[Frozen dataset / 固定版本工单](https://github.com/emreozyoruk/hush/blob/f0c9b96395d01dcc261ae7a866e0346aaeb844ad/bench/dataset.json)
+
+From the repository root, use a J++ executable built with the `live` feature and configured JEV access. Run with `--prepare-only` to pin inputs without sending judgments. 从仓库根目录执行，使用启用了 `live` 的 J++ 和可用的 JEV 凭据。加 `--prepare-only` 可先生成输入并核对数据指纹。结果和账本写入指定的本地目录。
+
+```sh
+python3 examples/issue-evidence/evidence_run.py \
+  --dataset /path/to/bench/dataset.json \
+  --jpp /path/to/jpp \
+  --profile rust/profiles/jev-1.13.0.json \
+  --out /path/to/private-run
+```

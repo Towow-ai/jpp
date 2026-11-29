@@ -1,0 +1,3 @@
+// 历史真实生成题，见 2026-11-29 工单补材料对照预注册；这次不调用生成器。
+let evidence_labels = ["bug report", "feature request", "documentation problem", "support question", "unlabelled"];
+let evidence_question = select("根据这条 GitHub issue 的标题和正文，它最主要属于下列哪一类？bug 报告：描述软件的行为与预期不符、出错、崩溃或回归；功能请求：希望新增或改进某项功能或行为；文档问题：指出文档缺失、错误、过时或不清楚；支持问题：询问如何使用、配置或排查自己的问题，并非指出软件缺陷；unlabelled：以上都不符合，不应贴标签。主要依据是标题和正文中作者的诉求。若拿不准，最需要补充的是作者想要的结果（报告问题、要求新增、要求改文档还是求助）以及是否给出复现步骤或错误信息。", "hush-evidence-category");

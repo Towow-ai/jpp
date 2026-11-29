@@ -1,0 +1,36 @@
+// A：标题；C：标题 + 正文 ctx；B：标题 + 语言默认链可取正文。
+// 输入只含匿名 ID、标题、正文映射与臂名；维护者标签不进程序。
+import "../../rust/lib/derive/purpose.jpp";
+import "evidence_questions.jpp";
+budget {calls: 8000, cost: 0.04, depth: 100000};
+
+// 取法只按语言选出的类别和匿名 ID 查；同一道题第一次取过后，题的来源身份会改变，
+// 因而后续即使换类别也不能再次把同一正文追加到状态里。
+let initial_question_identity = evidence_question.mark_identity;
+unsure_source({fetch: fn(q, need, m) {
+    let row = content(m);
+    if input.arm == "B" && (need == "材料" || need == "语境") && has(input.bodies, row.id) && q.mark_identity == initial_question_identity {
+        mat({body: input.bodies[row.id]})
+    } else { fail("没有可追加的新材料") }
+}});
+
+let items = map(input.rows, fn(row) { {on: mat({id: row.id, title: row.title})} });
+let states = map(derive_idx(items), fn(i) {
+    let ctx = if input.arm == "C" { [mat({body: input.bodies[input.rows[i].id]})] } else { [] };
+    state(items[i].on, {over: evidence_labels, ctx: ctx})
+});
+// 先登记整批判断；落地使用 purpose_run 共用的字段处理，未决走运行时默认链。
+let readings = map(states, fn(s) { judge(s, evidence_question) });
+let fields = map(derive_idx(items), fn(i) {
+    let acc = {fields: {}, trust: {}, pend: [], extra: [], dropped: []};
+    let q = {cut: "k_ary", field: "category", q: evidence_question, over: evidence_labels};
+    purpose_land(acc, q, readings[i], items[i], i, 0)
+});
+{
+    rows: map(derive_idx(items), fn(i) {
+        {id: input.rows[i].id, category: fields[i].fields.category,
+         initial_key: key_of(readings[i]), resolved_keys: fields[i].extra}
+    }),
+    pending: fold(fields, [], fn(a, f) { concat(a, f.pend) }),
+    dropped: fold(fields, [], fn(a, f) { concat(a, f.dropped) })
+}

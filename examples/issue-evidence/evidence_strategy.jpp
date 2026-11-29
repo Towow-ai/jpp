@@ -1,0 +1,41 @@
+// D：作者声明的诊断策略，不是语言内置默认。判断器先判断是否需要正文。
+import "../../rust/lib/derive/purpose.jpp";
+import "evidence_questions.jpp";
+budget {calls: 8000, cost: 0.04, depth: 100000};
+
+// 策略臂不提供默认链取料；正文是否进入分类状态由下面的诊断题决定。
+unsure_source({fetch: fn(q, need, m) { fail("策略臂不提供默认链取料") }});
+let need_body = test("仅凭这条工单的标题，是否仍需要查看正文才能判断工单类型？", "hush-evidence-need-body");
+let items = map(input.rows, fn(row) { {on: mat({id: row.id, title: row.title})} });
+let diagnostics = map(items, fn(item) { judge(state(item.on), need_body) });
+let decisions = map(derive_idx(items), fn(i) {
+    let e = cut(diagnostics[i]);
+    let kind = exit_kind(e);
+    if kind == "act" { {need: "yes", pend: []} }
+    else if kind == "ignore" { {need: "no", pend: []} }
+    else { {need: "undecided", pend: carry([], [element(items[i].on, e, {pos: i, q: need_body})], "need-body")} }
+});
+let selected = filter(derive_idx(items), fn(i) { decisions[i].need != "undecided" });
+let states = map(selected, fn(i) {
+    let ctx = if decisions[i].need == "yes" { [mat({body: input.bodies[input.rows[i].id]})] } else { [] };
+    state(items[i].on, {over: evidence_labels, ctx: ctx})
+});
+let readings = map(states, fn(s) { judge(s, evidence_question) });
+let fields = map(derive_idx(selected), fn(j) {
+    let i = selected[j];
+    let acc = {fields: {}, trust: {}, pend: [], extra: [], dropped: []};
+    let q = {cut: "k_ary", field: "category", q: evidence_question, over: evidence_labels};
+    purpose_land(acc, q, readings[j], items[i], i, 0)
+});
+{
+    rows: map(derive_idx(items), fn(i) {
+        let hit = filter(derive_idx(selected), fn(j) { selected[j] == i });
+        {id: input.rows[i].id, diagnosis: decisions[i].need,
+         diagnostic_key: key_of(diagnostics[i]),
+         category: if len(hit) == 0 { unit } else { fields[hit[0]].fields.category },
+         initial_key: if len(hit) == 0 { unit } else { key_of(readings[hit[0]]) },
+         resolved_keys: if len(hit) == 0 { [] } else { fields[hit[0]].extra }}
+    }),
+    pending: concat(fold(decisions, [], fn(a, d) { concat(a, d.pend) }), fold(fields, [], fn(a, f) { concat(a, f.pend) })),
+    dropped: fold(fields, [], fn(a, f) { concat(a, f.dropped) })
+}
