@@ -1,0 +1,14 @@
+budget {calls: 4, cost: 0, depth: 8};
+resident stale on [facts] {
+    let input = source("facts");
+    if input == () {
+        {status: "withdrawn"}
+    } else {
+        let first = exit_kind(cut(judge(state(mat(input)), test("Is this note relevant?", "resident-stale-first"))));
+        progress({status: "mid", facts: input, first: first});
+        let delay = fold(range(0, 10000), 0, fn(total, n) { total + 1 });
+        progress({status: "checkpoint", facts: input, first: first, delay: delay});
+        let second = exit_kind(cut(judge(state(mat(input)), test("Does this note include a next step?", "resident-stale-second"))));
+        {status: "done", facts: input, first: first, second: second}
+    }
+}

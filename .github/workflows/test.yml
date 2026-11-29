@@ -14,6 +14,9 @@ jobs:
         working-directory: rust
       - run: cargo run --locked -p jpp -- run examples/partial.jpp --fixtures examples/fixtures/partial.json
         working-directory: rust
+      - name: Check resident event processing
+        run: python3 scripts/check_resident.py --jpp target/debug/jpp
+        working-directory: rust
   rust-checks:
     # 研究树 scripts/ci.sh 的公开子集（rust/scripts/ci_public.sh）：fmt、clippy、依赖表、行数与 grep 类检查、
     # 发行画像核对、等价写法对。文档片段与示例实跑另有阻断的 docs-and-examples 作业。

@@ -1,0 +1,6 @@
+{"put":{"facts":"The delivery is late and needs review today.","noise":"branch one"},"calls":2}
+{"resume":true,"calls":1}
+{"put":{"facts":"The delivery is late and needs review today."},"calls":0}
+{"put":{"noise":"branch two"},"calls":0}
+{"put":{"facts":"The invoice is missing its due date."},"calls":3}
+{"remove":["facts"],"calls":0}

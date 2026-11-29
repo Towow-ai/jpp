@@ -1,0 +1,19 @@
+{
+  "description": "Synthetic fixed readings for the resident CLI acceptance example. These exercise event routing and recomputation only; they do not measure model performance.",
+  "observations": [
+    {"on":["The delivery is late and needs review today."],"op":"test","text":"Does this note identify an urgent item?","calib":"resident-alpha-urgent","answer":{"Noul":0.99}},
+    {"on":["The delivery is late and needs review today."],"op":"test","text":"Does this note name a deadline?","calib":"resident-alpha-deadline","answer":{"Noul":0.99}},
+    {"on":["The delivery is late and needs review today."],"op":"test","text":"Does this note suggest a useful follow-up?","calib":"resident-beta-followup","answer":{"Noul":0.99}},
+    {"on":["The invoice is missing its due date."],"op":"test","text":"Does this note identify an urgent item?","calib":"resident-alpha-urgent","answer":{"Noul":0.99}},
+    {"on":["The invoice is missing its due date."],"op":"test","text":"Does this note name a deadline?","calib":"resident-alpha-deadline","answer":{"Noul":0.01}},
+    {"on":["The invoice is missing its due date."],"op":"test","text":"Does this note suggest a useful follow-up?","calib":"resident-beta-followup","answer":{"Noul":0.99}},
+    {"on":["old facts while an attempt is running"],"op":"test","text":"Is this note relevant?","calib":"resident-stale-first","answer":{"Noul":0.99}},
+    {"on":["old facts while an attempt is running"],"op":"test","text":"Does this note include a next step?","calib":"resident-stale-second","answer":{"Noul":0.99}},
+    {"on":["new facts arrive during progress"],"op":"test","text":"Is this note relevant?","calib":"resident-stale-first","answer":{"Noul":0.99}},
+    {"on":["new facts arrive during progress"],"op":"test","text":"Does this note include a next step?","calib":"resident-stale-second","answer":{"Noul":0.99}},
+    {"on":["old streaming facts"],"op":"test","text":"Is this note relevant?","calib":"resident-stream-first","answer":{"Noul":0.99}},
+    {"on":["old streaming facts"],"op":"test","text":"Does this note include a next step?","calib":"resident-stream-second","answer":{"Noul":0.99}},
+    {"on":["new streaming facts"],"op":"test","text":"Is this note relevant?","calib":"resident-stream-first","answer":{"Noul":0.99}},
+    {"on":["new streaming facts"],"op":"test","text":"Does this note include a next step?","calib":"resident-stream-second","answer":{"Noul":0.99}}
+  ]
+}

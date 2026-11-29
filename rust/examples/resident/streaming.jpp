@@ -1,0 +1,15 @@
+budget {calls: 4, cost: 0, depth: 8};
+resident stream on [facts] {
+    let input = source("facts");
+    if input == () {
+        {status: "withdrawn"}
+    } else {
+        let first = exit_kind(cut(judge(state(mat(input)), test("Is this note relevant?", "resident-stream-first"))));
+        progress({status: "mid", facts: input, first: first});
+        let written = content(do("write_json", ["signal.json", {ready: true}], 0));
+        let delay = fold(range(0, 100000), 0, fn(total, n) { total + 1 });
+        progress({status: "checkpoint", facts: input, first: first, written: written, delay: delay});
+        let second = exit_kind(cut(judge(state(mat(input)), test("Does this note include a next step?", "resident-stream-second"))));
+        {status: "done", facts: input, first: first, second: second}
+    }
+}

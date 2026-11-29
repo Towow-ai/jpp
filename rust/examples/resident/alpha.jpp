@@ -1,0 +1,12 @@
+budget {calls: 4, cost: 0, depth: 8};
+resident alpha on [facts] {
+    let input = source("facts");
+    if input == () {
+        {status: "withdrawn"}
+    } else {
+        let urgent = exit_kind(cut(judge(state(mat(input)), test("Does this note identify an urgent item?", "resident-alpha-urgent"))));
+        progress({status: "mid", facts: input, urgent: urgent});
+        let deadline = exit_kind(cut(judge(state(mat(input)), test("Does this note name a deadline?", "resident-alpha-deadline"))));
+        {status: "done", facts: input, urgent: urgent, deadline: deadline}
+    }
+}

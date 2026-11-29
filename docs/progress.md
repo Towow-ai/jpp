@@ -2,6 +2,16 @@
 
 Updated: 2026-11-29.
 
+## 2026-11-29 · Resident programs in Rust / Rust 常驻程序
+
+Two `.jpp` programs can share intermediate results in one running process. In the example, `alpha` publishes a preliminary judgment with `progress`. Before `alpha` returns, `beta` reads that publication with `peek`. When the final value arrives, `beta` updates. Changing an unrelated source only reruns the branch that read it. On stdin, a new event can interrupt at a `progress` call. Withdrawing an input prevents an older attempt from publishing its result.
+
+Run from `rust/`: `jpp resident examples/resident/alpha.jpp examples/resident/beta.jpp examples/resident/gamma.jpp --fixtures examples/resident/fixtures.json --events examples/resident/events.jsonl`. The first event allows two calls shared between the programs. An explicit resume grants one more call to finish the third judgment. Removing the source then withdraws both dependent results with zero judgment calls. Event budgets cover all dependent programs. The retained ledger prevents a completed external write from running twice on resumption. To transfer a judgment across programs, publish ordinary values such as the result of `exit_kind(cut(reading))`; a reading handle belongs to its interpreter.
+
+两个 `.jpp` 可在同一进程中使用彼此的中间值。示例中，`alpha` 用 `progress` 发布初判，函数还没返回，`beta` 就能用 `peek` 读取。最终结果到达后，`beta` 再更新。无关输入变化只唤醒读过它的分支。通过标准输入送入的新事件可在 `progress` 处打断旧尝试；撤回输入后，旧尝试不能发布过时结果。
+
+在 `rust/` 下运行上面的命令即可离线复现。第一个事件给上下游合计两次调用额度，一次显式续算再给一次，三项判断全部完成。撤回源数据后，两项依赖结果随之撤回，新增判断为零。一个事件的所有下游共用同一额度，续算使用账本避开已执行的外部写入。跨程序传递判断结论时，可发布 `exit_kind(cut(reading))` 等普通值；读数句柄归创建它的解释器所有。
+
 ## 2026-11-29 · Purpose-derived questions / 按目的自动出题
 
 The purpose and premise generators now receive a sorted list of fields and counts across the whole input batch. A field that appears only in a later record is visible. Derived yes/no questions send both answer descriptions to the judge. Authored and banked descriptions are preserved; the calibration importer uses the same labelled form identity as the runtime.
@@ -29,6 +39,8 @@ On macOS, a 25-message run against the original 311-file directory (492,019,066 
 An independent run on the frozen directory measured 164.9 MB cold and 99.3 MB warm. Applying the inbox's existing row conversion to each version produced identical fields for all 25 messages, excluding the timestamp recorded at judgment time.
 
 另一轮读取冻结目录，新版首次、再次分别为 164.9 MB 和 99.3 MB。用收件台现行规则将两版结果转换成财务记录后，除去每次运行产生的判断时间，25 行其余字段逐项一致。
+
+A clean release build including the derivation and resident changes repeated the frozen-directory check at **163.8 MB cold and 98.7 MB warm**. All result, answer, provenance and accounting-row comparisons passed again. 三项改动合入后，从公开源码重新编译并复跑，首次峰值 **163.8 MB**，再次 **98.7 MB**，25 行财务结果、判断答案和命中来源再次逐项一致。
 
 ## 2026-10-05 (morning): Towow network — the composition cascade gets a budget; 10,000-person joins drop from $0.74 to $0.13 / 通爻网：组合级联有了预算，1 万人时每次接入由 $0.74 降到 $0.13
 

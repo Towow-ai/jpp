@@ -1,0 +1,4 @@
+budget {calls: 0, cost: 0, depth: 8};
+resident gamma on [noise] {
+    {noise: source("noise")}
+}

@@ -1,0 +1,13 @@
+budget {calls: 1, cost: 0, depth: 8};
+resident beta on [] {
+    let current = peek("alpha");
+    if current == () {
+        {status: "waiting"}
+    } else if current.status == "withdrawn" {
+        {status: "withdrawn"}
+    } else {
+        let followup = exit_kind(cut(judge(state(mat(current.facts)), test("Does this note suggest a useful follow-up?", "resident-beta-followup"))));
+        progress({status: "observed", alpha_status: current.status, facts: current.facts, followup: followup});
+        {status: "observed", alpha_status: current.status, facts: current.facts, followup: followup}
+    }
+}
