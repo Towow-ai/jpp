@@ -66,7 +66,7 @@
       "site": 85891
     }
   ],
-  "fixture_description": "Synthetic fixed observations for modules-fill.jpp (construction check only; not model evaluation). B0478: the author fills the modules only; both predicates miss the question bank (\"none of these\"), so the rules assemble a measure question (three levels) and a select question (four candidates); reference goes to the ref slot, context to ctx, presupposition to the form. Added labeled observations reuse the original synthetic answers for deterministic regression only; they are not live model observations.",
+  "fixture_description": "Synthetic fixed observations for modules-fill.jpp (construction check only; not model evaluation). B0478: the author fills the modules only; both predicates miss the question bank (\"none of these\"), so the rules assemble a measure question (three levels) and a select question (four candidates); reference goes to the ref slot, context to ctx, presupposition to the form.",
   "improve": [
     {
       "companions": [
