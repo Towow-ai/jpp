@@ -58,11 +58,14 @@ for i, row in enumerate(rows):
         declared = 'hush-evidence-category'
     else:
         raise SystemExit('unknown program')
-    events.append({'entry': {'Judge': {'key': key, 'calib_ref': {'declared': declared},
-                                        'call': i + 1, 'tokens': 1, 'cost': 0.000000042,
-                                        'reused_from': None}}})
+    if ident != 'missing-primary':
+        events.append({'entry': {'Judge': {'key': key, 'calib_ref': {'declared': declared},
+                                            'call': i + 1, 'tokens': 1, 'cost': 0.000000042,
+                                            'reused_from': None}}})
 report = {'status': 'returned', 'value': {'rows': out, 'pending': pending, 'dropped': []},
-          'cost': {'calls': len(rows), 'tokens': len(rows), 'usd': len(rows) * 0.000000042}}
+          'cost': {'calls': len(rows) + int(any(r['id'] == 'extra-call' for r in rows)),
+                   'tokens': len(rows) - int(any(r['id'] == 'missing-primary' for r in rows)),
+                   'usd': (len(rows) - int(any(r['id'] == 'missing-primary' for r in rows))) * 0.000000042}}
 path('--output').write_text(json.dumps(report))
 path('--ledger-out').write_text('\n'.join(json.dumps(e) for e in events) + '\n')
 '''
@@ -128,6 +131,21 @@ class IssueTriageCommandTest(unittest.TestCase):
 
     def test_technical_failures_do_not_return_successful_classifications(self):
         proc, out = self.run_command(['fail-gate'])
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertFalse((out / 'result.json').exists())
+        self.assertTrue(any(out.rglob('ledger.jsonl')))
+
+    def test_completed_result_with_unrecorded_attempt_marks_cost_incomplete(self):
+        proc, out = self.run_command(['extra-call'], '--queue', 'bug-priority')
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        result = json.loads((out / 'result.json').read_text())
+        self.assertEqual(result['issues'][0]['category'], 'bug report')
+        self.assertEqual(result['cost']['calls'], 2)
+        self.assertEqual(result['cost']['unverified_attempts'], 1)
+        self.assertFalse(result['cost']['usd_is_complete'])
+
+    def test_missing_primary_judgment_remains_a_failure(self):
+        proc, out = self.run_command(['missing-primary'], '--queue', 'bug-priority')
         self.assertNotEqual(proc.returncode, 0)
         self.assertFalse((out / 'result.json').exists())
         self.assertTrue(any(out.rglob('ledger.jsonl')))
