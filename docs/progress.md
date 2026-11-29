@@ -2,6 +2,16 @@
 
 Updated: 2026-11-29.
 
+## 2026-11-29 · Purpose-derived questions / 按目的自动出题
+
+The purpose and premise generators now receive a sorted list of fields and counts across the whole input batch. A field that appears only in a later record is visible. Derived yes/no questions send both answer descriptions to the judge. Authored and banked descriptions are preserved; the calibration importer uses the same labelled form identity as the runtime.
+
+We compared the old library, the field-only change, the labels-only change and both changes on 12 synthetic records with predefined answers (six positive and six negative). Each arm made 12 live JEV judgments and scored **12 correct, 0 wrong, 0 undecided**. No answer flipped and each arm replayed identically with its own library. The generator and internal routing were fixed for this comparison, so the measurement covers final judgments on the fixed questions. It establishes no gain in question-generation quality. To repeat the paid experiment with JEV access, run `python3 rust/scripts/derive_factorial.py --out /path/to/empty-dir` from a full repository checkout.
+
+目的和前提出题时会收到整批材料的字段名和出现条数，字段按名称排序。只在后几条记录出现的字段也能参与出题。派生的是非题把正反两种含义一起交给判断器；作者和题库写好的描述优先，校准导入按同一题式身份匹配。
+
+用预先标好正反各 6 条的合成样本比较旧版、仅改字段、仅改标签、两项全改。每组实际调用 JEV 12 次，均为 **12 对、0 错、0 未决**，四组没有答案翻转，各自的账本重放一致。这项对照固定了生成器和内部路由，只检验固定题目下的最终判断，未测出题质量提升。完整检出仓库并配置 JEV 后，可用上述命令复跑。
+
 ## 2026-11-29 · Incremental directory cache / 全量缓存目录按变化更新
 
 `jpp run ... --cache DIR` now indexes ledgers in a private SQLite file. On each run it checks source contents and decodes only the files that changed. Removing the winning source exposes the next eligible record in the original directory order. The input directory stays read-only.
