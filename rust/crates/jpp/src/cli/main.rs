@@ -9,6 +9,7 @@ mod options;
 mod profile_check;
 mod profile_resolve;
 mod questions_out;
+mod resident;
 mod run_io;
 mod runner;
 
@@ -22,6 +23,7 @@ fn execute(
     入口开关: options::EntryFlags,
 ) -> Result<(), String> {
     let path = match &command {
+        Command::Resident(args) => return resident::run(args),
         Command::Help => {
             println!("{}", help());
             return Ok(());

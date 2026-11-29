@@ -25,6 +25,8 @@ pub enum Dep {
     Judge(String, JudgeSeen),
     /// 别的程序「定下」的第几版；`None` = 读的时候还没定
     Prog(String, Option<u32>),
+    /// Current publication, including an in-progress version. None observes absence.
+    Peek(String, Option<u32>),
     /// 多写者单元的第几版（合并过几次）
     Shared(String, u32),
 }
@@ -55,6 +57,7 @@ pub(crate) enum Node {
     Code(String),
     Judge(String),
     ProgSettled(String),
+    ProgLatest(String),
     Shared(String),
 }
 
@@ -65,6 +68,7 @@ impl Dep {
             Dep::Code(k, _) => Node::Code(k.clone()),
             Dep::Judge(k, _) => Node::Judge(k.clone()),
             Dep::Prog(p, _) => Node::ProgSettled(p.clone()),
+            Dep::Peek(p, _) => Node::ProgLatest(p.clone()),
             Dep::Shared(c, _) => Node::Shared(c.clone()),
         }
     }
@@ -421,6 +425,11 @@ impl<V: CellValue> CellGraph<V> {
         }
     }
 
+    /// Latest source value, including explicit tombstones supplied by the host.
+    pub fn source_now(&self, key: &str) -> Option<V> {
+        self.src_at(key, self.host_epoch).1
+    }
+
     /// 声明多写者单元。多写者上声明「取最新」直接拒掉（R7）。
     pub fn declare_shared(&mut self, name: &str, r: Reducer, w: Writers) -> Result<(), String> {
         let cell = reducer::declare(r, w)?;
@@ -496,6 +505,15 @@ impl<V: CellValue> CellGraph<V> {
     }
     pub fn programs(&self) -> &[String] {
         &self.order
+    }
+
+    /// A host-driven resident runs when an observed source or publication changes.
+    pub fn is_dirty(&self, id: &str) -> bool {
+        self.progs.get(id).is_some_and(|slot| slot.dirty)
+    }
+
+    pub fn wake(&mut self, id: &str) {
+        self.progs.get_mut(id).expect("registered program").dirty = true;
     }
     /// 记忆表里的代码单元数。
     pub fn code_cells(&self) -> usize {
@@ -584,6 +602,110 @@ impl<V: CellValue> CellGraph<V> {
     pub fn close(&mut self, id: &str, a: Attempt<V>, out: Result<V, V>) {
         let (rec, parts) = crate::ctx::finish_attempt(a);
         self.commit(id, rec, out, parts);
+    }
+
+    /// Commit an externally driven attempt only while its host snapshot and
+    /// its place in this resident's publication history are still current.
+    pub fn close_current(&mut self, a: Attempt<V>, out: Result<V, V>) -> bool {
+        let id = a.program().to_owned();
+        if !self.current_attempt(&a) {
+            self.wake(&id);
+            return false;
+        }
+        let (rec, parts) = crate::ctx::finish_attempt(a);
+        self.commit(&id, rec, out, parts);
+        true
+    }
+
+    /// Keep the observed snapshot of a superseded attempt for audit without
+    /// applying its writes, dependencies, duties or result.
+    pub fn abandon(&mut self, a: Attempt<V>) -> AttemptRec {
+        let id = a.program().to_owned();
+        let (mut rec, parts) = crate::ctx::finish_attempt(a);
+        rec.peeks = parts.peeks;
+        rec.pending = parts.pending.into_iter().collect();
+        rec.concluded = false;
+        self.wake(&id);
+        rec
+    }
+
+    /// Check only dependencies observed by this attempt. An unrelated host event
+    /// does not invalidate its work; a changed source or upstream version does.
+    pub fn current_attempt(&self, a: &Attempt<V>) -> bool {
+        let id = a.program();
+        if a.record().n as usize <= self.progs[id].attempts.len() {
+            return false;
+        }
+        a.live_dependencies().iter().all(|d| match d {
+            Dep::Src(name, version) => self.src_at(name, self.host_epoch).0 == *version,
+            Dep::Peek(name, version) => self.latest(name).map(|p| p.version) == *version,
+            Dep::Prog(name, version) => {
+                self.progs[name].latest_settled().map(|p| p.version) == *version
+            }
+            Dep::Shared(name, version) => self.shared[name].version() == *version,
+            _ => true,
+        })
+    }
+
+    /// Publish from a still-running attempt. Register the dependencies observed
+    /// so far before waking readers; the caller keeps the attempt and continues.
+    pub fn publish_current(&mut self, a: &Attempt<V>, value: V) -> bool {
+        if !self.current_attempt(a) {
+            return false;
+        }
+        let id = a.program().to_owned();
+        let deps = a.live_dependencies();
+        let old = std::mem::take(&mut self.progs.get_mut(&id).unwrap().deps);
+        self.set_deps(Owner::Prog(id.clone()), &old, &deps);
+        let slot = self.progs.get_mut(&id).unwrap();
+        slot.deps = deps;
+        let hash = value.content_hash();
+        let changed = slot
+            .published
+            .last()
+            .is_none_or(|p| p.hash != hash || p.state != PState::InProgress);
+        if changed {
+            let version = slot.published.len() as u32 + 1;
+            slot.published.push(Published {
+                version,
+                state: PState::InProgress,
+                value,
+                hash,
+                causes: BTreeSet::new(),
+                toks: BTreeSet::new(),
+            });
+            self.mark(Node::ProgLatest(id));
+        }
+        true
+    }
+
+    /// Retract publications whose dependencies were marked dirty, and propagate
+    /// that retraction through readers before another program observes them.
+    pub fn retract_dirty(&mut self, tombstone: V) {
+        let hash = tombstone.content_hash();
+        loop {
+            let id = self
+                .order
+                .iter()
+                .find(|id| {
+                    let s = &self.progs[*id];
+                    s.dirty && s.published.last().is_some_and(|p| p.hash != hash)
+                })
+                .cloned();
+            let Some(id) = id else { break };
+            let slot = self.progs.get_mut(&id).unwrap();
+            let version = slot.published.len() as u32 + 1;
+            slot.published.push(Published {
+                version,
+                state: PState::Revised,
+                value: tombstone.clone(),
+                hash: hash.clone(),
+                causes: BTreeSet::new(),
+                toks: BTreeSet::new(),
+            });
+            self.mark(Node::ProgLatest(id.clone()));
+            self.mark(Node::ProgSettled(id));
+        }
     }
 
     /// 登记一段解释器驱动的程序（C2b）：引擎不调度它，尝试由宿主经 [`CellGraph::open`]、[`CellGraph::close`] 做。
@@ -845,6 +967,9 @@ impl<V: CellValue> CellGraph<V> {
         slot.waiting = pending;
         slot.dirty = false;
         slot.attempts.push(rec);
+        if changed {
+            self.mark(Node::ProgLatest(id.to_string()));
+        }
         if settled_before != settled_after {
             self.mark(Node::ProgSettled(id.to_string()));
         }

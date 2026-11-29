@@ -7,7 +7,8 @@ pub const HELP: &str = "J++ native source tools\nUsage:\n  jpp parse <file.jpp> 
 
 /// 帮助文本：[`HELP`] 模板里的 `{actions}` 填入动作表的清单（比赛块 C-1：动作清单与注册同源）。
 pub fn help() -> String {
-    HELP.replace("{actions}", &jpp::actions::usage_list())
+    HELP.replace("  jpp parse ", "  jpp resident <file.jpp>... --events <file.jsonl|-> [--fixtures file.json | --backend stub|live --model id --profile file.json] [--ledger-out file.jsonl]\n  jpp parse ")
+        .replace("{actions}", &jpp::actions::usage_list())
         .replace("{CONFIRM_DEFAULT}", &format!("{CONFIRM_DEFAULT_USD:.2}"))
 }
 
@@ -16,6 +17,7 @@ pub fn help() -> String {
 #[derive(Debug, PartialEq)]
 pub enum Command {
     Help,
+    Resident(Vec<String>),
     Parse {
         source: PathBuf,
         ast: bool,
@@ -624,6 +626,9 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
         return Ok(Command::Help);
     }
     let verb = args[0].as_str();
+    if verb == "resident" {
+        return Ok(Command::Resident(args[1..].to_vec()));
+    }
     if verb == "calib-import" {
         return parse_import(args);
     }

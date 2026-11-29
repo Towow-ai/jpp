@@ -98,10 +98,24 @@ pub fn lib_rel(path: &Path) -> Option<(PathBuf, bool)> {
 }
 
 pub fn load(path: &Path) -> Result<LoadedProgram, String> {
-    let mut loader = Loader::default();
+    load_entry(path, &mut Loader::default())
+}
+
+/// Load one resident and all of its relative imports, preserving source spans.
+pub fn load_resident(path: &Path) -> Result<(String, Vec<String>, LoadedProgram), String> {
+    let mut loader = Loader {
+        resident_entry: true,
+        ..Default::default()
+    };
+    let loaded = load_entry(path, &mut loader)?;
+    let (name, triggers) = loader.resident.take().expect("resident entry parsed");
+    Ok((name, triggers, loaded))
+}
+
+fn load_entry(path: &Path, loader: &mut Loader) -> Result<LoadedProgram, String> {
     let mut program = loader.visit(path, true)?.expect("entry is loaded once");
     loader.statements.append(&mut program.body.statements);
-    program.body.statements = loader.statements;
+    program.body.statements = std::mem::take(&mut loader.statements);
     // B0630：lib 文件（`lib/` 之下、不在 `lib/bank/` 下）的区间，结构化站点表据此标 lib 定义
     program.lib_ranges = loader
         .sources
@@ -111,12 +125,14 @@ pub fn load(path: &Path) -> Result<LoadedProgram, String> {
         .collect();
     Ok(LoadedProgram {
         program,
-        sources: loader.sources,
+        sources: std::mem::take(&mut loader.sources),
     })
 }
 
 #[derive(Default)]
 struct Loader {
+    resident_entry: bool,
+    resident: Option<(String, Vec<String>)>,
     sources: Vec<SourceFile>,
     active: Vec<PathBuf>,
     done: HashSet<PathBuf>,
@@ -184,8 +200,16 @@ impl Loader {
             imports.push((imported, span));
             cursor += 3;
         }
-        let mut parsed = parser::parse_tokens(tokens.split_off(cursor))
-            .map_err(|e| render(&self.sources, &e))?;
+        let tokens = tokens.split_off(cursor);
+        let mut parsed = if entry && (self.resident_entry || parser::is_resident(&tokens)) {
+            parser::parse_resident(tokens).map(|(name, triggers, program)| {
+                self.resident = Some((name, triggers));
+                program
+            })
+        } else {
+            parser::parse_tokens(tokens)
+        }
+        .map_err(|e| render(&self.sources, &e))?;
         if !entry
             && (parsed.budget.is_some()
                 || parsed.body.result.is_some()

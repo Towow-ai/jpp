@@ -91,6 +91,9 @@ impl<'a> Interp<'a> {
             // 账本键取用：读法内置，与 taint / unsure_cause 同类（B138 (3)，步 25-2c 由构造表移来）
             "key_of" => self.b_key_of(name, args, sp),
             "action_fact" => self.b_action_fact(name, args, sp),
+            "source" | "await_source" | "peek" | "settled" | "progress" => {
+                self.resident_builtin(name, args, sp)
+            }
             "exit_kind" => self.b_exit_kind(name, args, sp),
             "loop" => self.b_loop(name, args, sp),
             "stop" => self.b_stop(name, args, sp),

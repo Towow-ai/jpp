@@ -30,6 +30,68 @@ struct Parser {
     tokens: Vec<Token>,
     cursor: usize,
 }
+
+/// Detect a declaration only at the entry point, without retrying failed parses.
+pub(crate) fn is_resident(tokens: &[Token]) -> bool {
+    let mut p = Parser {
+        tokens: tokens.to_vec(),
+        cursor: 0,
+    };
+    if p.eat("budget") && (p.expr(0).is_err() || p.expect(";").is_err()) {
+        return false;
+    }
+    p.is("resident")
+        && matches!(
+            p.tokens.get(p.cursor + 1).map(|t| &t.kind),
+            Some(Kind::Name(_))
+        )
+        && matches!(p.tokens.get(p.cursor + 2).map(|t| &t.kind), Some(Kind::Name(s)) if s == "on")
+}
+
+/// Parse the resident entry declaration; its body uses the ordinary J++ grammar.
+pub(crate) fn parse_resident(
+    tokens: Vec<Token>,
+) -> Result<(String, Vec<String>, Program), Diagnostic> {
+    let mut p = Parser { tokens, cursor: 0 };
+    let budget = if p.eat("budget") {
+        let budget = p.expr(0)?;
+        p.expect(";")?;
+        Some(budget)
+    } else {
+        None
+    };
+    p.expect("resident")?;
+    let name = p.name()?;
+    p.expect("on")?;
+    p.expect("[")?;
+    let mut triggers = Vec::new();
+    if !p.eat("]") {
+        loop {
+            let trigger = p.name()?;
+            if triggers.contains(&trigger) {
+                return Err(p.error("duplicate resident event source"));
+            }
+            triggers.push(trigger);
+            if p.eat("]") {
+                break;
+            }
+            p.expect(",")?;
+        }
+    }
+    let body = p.block()?;
+    if p.token().kind != Kind::End {
+        return Err(p.error("unexpected text after resident body"));
+    }
+    Ok((
+        name,
+        triggers,
+        Program {
+            budget,
+            body,
+            lib_ranges: Vec::new(),
+        },
+    ))
+}
 impl Parser {
     fn token(&self) -> &Token {
         &self.tokens[self.cursor]

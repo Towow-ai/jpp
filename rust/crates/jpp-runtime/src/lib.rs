@@ -343,6 +343,7 @@ struct LoopCtx {
 }
 
 pub struct Interp<'a> {
+    resident: Option<&'a dyn ResidentPort>,
     /// 按效应实例索引的端口表（步 15b，`20` §2.3 `Ports.effects`）：判断、生成、问人只经它发调用
     ports: Ports<'a>,
     ledger: &'a mut dyn LedgerPort,
@@ -698,6 +699,11 @@ pub const BUILTINS: &[&str] = &[
     "outcome",
     "key_of",
     "action_fact",
+    "source",
+    "await_source",
+    "peek",
+    "settled",
+    "progress",
     "element",
     "cut",
     "handle",
@@ -921,6 +927,7 @@ impl<'a> Interp<'a> {
             .map(|i| i.model)
             .unwrap_or_default();
         Interp {
+            resident: None,
             ports,
             ledger,
             calib,
@@ -1066,8 +1073,10 @@ impl<'a> Interp<'a> {
 }
 
 // 自由函数在 `support.rs`（C2a 拆出）；对外的常量与函数在这里按原路径导出
+pub mod resident;
 mod support;
 use jpp_value::bridge::argmax;
+pub use resident::{ResidentPort, ResidentRead};
 use support::*;
 pub use support::{FORM_FIELDS, OUTCOME_FIELDS, QUESTION_FIELDS};
 pub use support::{effect_value_to_entry, entry_to_effect_value, is_outcome, json_to_value};

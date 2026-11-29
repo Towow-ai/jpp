@@ -159,6 +159,14 @@ impl<V> Attempt<V> {
     pub fn record(&self) -> &AttemptRec {
         &self.rec
     }
+
+    /// Dependencies observed so far, including an active nested frame.
+    pub(crate) fn live_dependencies(&self) -> Vec<Dep> {
+        self.frames
+            .iter()
+            .flat_map(|frame| frame.deps.iter().cloned())
+            .collect()
+    }
 }
 
 /// 一次尝试的求值上下文：尝试状态加对单元图的借用。
@@ -389,6 +397,10 @@ impl<'g, V: CellValue> Ctx<'g, V> {
             .unwrap_or_else(|| panic!("程序 {prog} 不在这次尝试的快照里"))
     }
 
+    pub fn knows_peer(&self, prog: &str) -> bool {
+        self.a.settled.contains_key(prog)
+    }
+
     /// 等到读：别的程序最新一个定下的版本（按这次尝试的快照）。没定下返回 `None`（记下在等它，R5、B194）。
     /// 读的是整个值，值里带记号的未决全部接下。
     pub fn settled(&mut self, prog: &str) -> Option<V> {
@@ -412,11 +424,15 @@ impl<'g, V: CellValue> Ctx<'g, V> {
         ver
     }
 
-    /// 立刻读：当前最新的版本（可能进行中），版本记进尝试记录（重放在 C3 按它取）。本步照原型不记依赖，
-    /// 读过进行中版本的读者在上游定下后被标脏归 C5。读到的未决照样接下（R10 第 7 条）。
+    /// 立刻读：订阅当前版本，包括尚未发布的情形。读到的未决照样接下。
     pub fn peek(&mut self, prog: &str) -> Option<Published<V>> {
         self.forbid_in_code("立刻读");
-        let p = self.g.progs[prog].published.last().cloned()?;
+        let latest = self.g.progs[prog].published.last().cloned();
+        self.dep(Dep::Peek(
+            prog.to_string(),
+            latest.as_ref().map(|p| p.version),
+        ));
+        let p = latest?;
         self.a
             .peeks
             .push((prog.to_string(), p.version, p.state, p.hash.clone()));
@@ -671,6 +687,7 @@ impl<'g, V: CellValue> Ctx<'g, V> {
                     now == *seen
                 }
                 Dep::Prog(p, v) => self.snap(p) == *v,
+                Dep::Peek(p, v) => self.g.latest(p).map(|p| p.version) == *v,
                 Dep::Shared(c, v) => self.a.shared_snap.get(c) == Some(v),
                 // 核依赖时临时求的单元在临时帧里求，欠账不并进读者（读者真读它时才并）
                 Dep::Code(key, h) => {

@@ -155,3 +155,38 @@ fn c2b_8_宿主事件后缺席题再问满两次() {
     assert_eq!(n2 - n1, 2, "事件后再问满两次（改前只再问 1 次）");
     assert_eq!(g.host_epoch(), 2);
 }
+#[test]
+fn withdrawal_discards_an_in_flight_publication() {
+    let mut graph = crate::CellGraph::<super::TV>::new();
+    graph.add_external_program("pair");
+    graph.host_event(vec![("person".into(), super::TV::Int(1))]);
+    let old = graph.open("pair");
+    let mut ctx = Ctx::resume(&mut graph, old);
+    assert_eq!(ctx.source("person"), Some(super::TV::Int(1)));
+    let old = ctx.suspend();
+    graph.host_event(vec![("person".into(), super::TV::Null)]);
+    assert!(!graph.close_current(old, Ok(super::TV::Int(1))));
+    assert!(graph.latest("pair").is_none());
+    assert!(graph.is_dirty("pair"));
+}
+
+#[test]
+fn progress_is_visible_before_attempt_finishes_and_unrelated_events_do_not_cancel_it() {
+    let mut graph = crate::CellGraph::<super::TV>::new();
+    graph.add_external_program("first");
+    graph.add_external_program("second");
+    graph.host_event(vec![("source".into(), super::TV::Int(1))]);
+    let attempt = graph.open("first");
+    let mut ctx = Ctx::resume(&mut graph, attempt);
+    assert_eq!(ctx.source("source"), Some(super::TV::Int(1)));
+    let attempt = ctx.suspend();
+    assert!(graph.publish_current(&attempt, super::TV::Int(7)));
+    let reader = graph.open("second");
+    let mut ctx = Ctx::resume(&mut graph, reader);
+    assert_eq!(ctx.peek("first").unwrap().value, super::TV::Int(7));
+    let reader = ctx.suspend();
+    assert!(graph.close_current(reader, Ok(super::TV::Int(7))));
+    graph.host_event(vec![("unrelated".into(), super::TV::Int(9))]);
+    assert!(graph.close_current(attempt, Ok(super::TV::Int(8))));
+    assert_eq!(graph.latest("first").unwrap().value, super::TV::Int(8));
+}

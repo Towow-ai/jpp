@@ -19,6 +19,7 @@ use jpp_effects::Ports;
 
 /// 一次会话：判断端口、校准视图、动作表，以及可选的 `fit` 表。
 pub struct Session<'a> {
+    resident: Option<&'a dyn crate::interp::ResidentPort>,
     /// 按效应实例索引的端口表（步 15b）
     ports: Ports<'a>,
     calib: &'a CalibStore,
@@ -76,6 +77,7 @@ impl<'a> Session<'a> {
             companions: None,
             depth_cap_default: None,
             cells: None,
+            resident: None,
         }
     }
 
@@ -175,6 +177,11 @@ impl<'a> Session<'a> {
     /// 判断与效应的同运行复用回到 C2 以前的两张表
     pub fn with_cells(mut self, on: bool) -> Self {
         self.cells = Some(on);
+        self
+    }
+
+    pub fn with_resident(mut self, port: &'a dyn crate::interp::ResidentPort) -> Self {
+        self.resident = Some(port);
         self
     }
 
@@ -424,6 +431,9 @@ impl<'a> Session<'a> {
         };
         if let Some(m) = self.companions {
             it.passes.companions = m;
+        }
+        if let Some(port) = self.resident {
+            it.set_resident(port);
         }
         if let Some(c) = self.cells {
             it.set_cells(c);
