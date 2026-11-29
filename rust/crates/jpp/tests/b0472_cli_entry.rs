@@ -307,6 +307,44 @@ fn c_料库跨运行复用_池子来自入口材料() {
     let _ = fs::remove_dir_all(&d);
 }
 
+/// 同一读数换作者声明线时，料库的旧出口不能代替本次切分；相同用法仍能跨目的复用。
+#[test]
+fn 料库标记遵守当前判断和切分身份() {
+    let d = 工作目录("mark-policy");
+    写选料件(&d);
+    let item = json!({"id": 1, "text": "记录 1"});
+    fs::write(d.join("pool.json"), json!({"items": [item]}).to_string()).unwrap();
+    fs::write(
+        d.join("fx.json"),
+        json!({"observations": [{"on": [item], "op": "test", "text": P1,
+            "calib": "select-premise", "answer": {"Noul": 0.75}}]}).to_string(),
+    ).unwrap();
+    for (name, hi) in [("low", 0.60), ("high", 0.90)] {
+        fs::write(d.join(format!("{name}.jpp")), format!(
+            "import \"../../lib/skeletons/select.jpp\";\n\
+             budget {{calls: 10, cost: 0, depth: 256}};\n\
+             let pool = map(content(co).items, fn(x) {{ mat(x) }});\n\
+             let r = select(purpose, pool, [{{q: \"{P1}\", line: {{declare: {{hi: {hi}, lo: 0.1}}}}}}], {{}});\n\
+             {{ids: map(r.value, fn(e) {{ content(e.item).id }}), pending: r.pending,\n\
+               per_layer: r.detail.per_layer, evidence: r.evidence}}\n"
+        )).unwrap();
+    }
+
+    let first = 跑选料(&d, "low", "Purpose A.", Some("store"));
+    assert_eq!(first["per_layer"][0]["act"], 1, "{first}");
+    assert_eq!(问数(&first), 1, "{first}");
+
+    let same = 跑选料(&d, "low", "Purpose B.", Some("store"));
+    assert_eq!(same["per_layer"][0]["reused"], 1, "{same}");
+    assert_eq!(问数(&same), 0, "{same}");
+
+    let changed = 跑选料(&d, "high", "Purpose C.", Some("store"));
+    assert_eq!(changed["per_layer"][0]["unsure"], 1, "0.75 落在 0.1..0.9 内：{changed}");
+    assert_eq!(changed["pending"].as_array().unwrap().len(), 1, "{changed}");
+    assert_eq!(changed["per_layer"][0]["reused"], 0, "{changed}");
+    let _ = fs::remove_dir_all(&d);
+}
+
 /// (d) 用法错误在解析时报（退出码 2）
 #[test]
 fn d_用法错误() {
