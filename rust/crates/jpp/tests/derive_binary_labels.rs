@@ -10,7 +10,9 @@ const Q: &str = "这条记录提出了可执行的处理措施吗？";
 const YES: &str = "提出了明确的处理措施";
 const NO: &str = "没有提出明确的处理措施";
 
-fn purpose_case(spec: Value) -> (Vec<(String, Option<(String, String)>, Value)>, Value) {
+type CapturedJudgment = (String, Option<(String, String)>, Value);
+
+fn purpose_case(spec: Value) -> (Vec<CapturedJudgment>, Value) {
     let captured = RefCell::new(Vec::new());
     let src = r#"import "../../lib/derive/purpose.jpp";
 budget {calls: 100, cost: 0, depth: 8192};
