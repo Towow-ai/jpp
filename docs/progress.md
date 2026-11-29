@@ -1,6 +1,12 @@
 # J++ progress / 项目进度
 
-Updated: 2026-11-29.
+Updated: 2026-11-30.
+
+## 2026-11-30 · Issue classification queues / 工单分类队列
+
+The [issue classification command](../examples/issue-evidence/README.md) accepts new issues and defaults to the frozen review policy; `--queue bug-priority` keeps the original classification chain. Results distinguish an unavailable body, a body used by the original chain and a body used for review. A completed classification with an attempt missing its receipt reports the usage estimate as incomplete. Behavioral tests cover both queue paths, missing and empty bodies, unresolved answers and technical failures.
+
+[工单分类命令](../examples/issue-evidence/README.md)接收新工单：通用队列默认使用冻结的回看策略，`--queue bug-priority` 保留原分类链。结果区分正文不可用、原分类链已用正文和回看重判已用正文。分类完成但某次调用缺少回执时，结果标记费用估算不完整。行为测试覆盖两种队列、缺失与空正文、未决和技术失败。
 
 ## 2026-11-29 · Matching events in the 3D world / 撮合事件进入三维世界
 

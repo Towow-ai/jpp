@@ -1,0 +1,23 @@
+// Reclassify selected issues with their own body in the original context slot.
+import "../../rust/lib/derive/purpose.jpp";
+import "evidence_questions.jpp";
+budget {calls: 8000, cost: 0.04, depth: 100000};
+unsure_source({fetch: fn(q, need, m) { fail("没有可追加的新材料") }});
+let items = map(input.rows, fn(row) { {on: mat({id: row.id, title: row.title})} });
+let states = map(derive_idx(items), fn(i) {
+    state(items[i].on, {over: evidence_labels, ctx: [mat({body: input.bodies[input.rows[i].id]})]})
+});
+let readings = map(states, fn(s) { judge(s, evidence_question) });
+let fields = map(derive_idx(items), fn(i) {
+    let acc = {fields: {}, trust: {}, pend: [], extra: [], dropped: []};
+    let q = {cut: "k_ary", field: "category", q: evidence_question, over: evidence_labels};
+    purpose_land(acc, q, readings[i], items[i], i, 0)
+});
+{
+    rows: map(derive_idx(items), fn(i) {
+        {id: input.rows[i].id, category: fields[i].fields.category,
+         initial_key: key_of(readings[i]), resolved_keys: fields[i].extra}
+    }),
+    pending: fold(fields, [], fn(a, f) { concat(a, f.pend) }),
+    dropped: fold(fields, [], fn(a, f) { concat(a, f.dropped) })
+}

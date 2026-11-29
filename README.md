@@ -34,6 +34,17 @@ docs (and compares the output pasted under them) on each push; if any of them fa
 Building needs Rust; the installed native executable runs without Python or Cargo.
 Use the explicit executable path (`~/.cargo/bin/jpp`) if the retained Python `jpp` command is also installed.
 
+### Classify GitHub issues
+
+The [issue classification command](examples/issue-evidence/README.md) accepts a JSON list of issue IDs, titles and optional bodies. It uses the frozen review policy by default; a bug-priority queue keeps the original classification policy. Install the native `jpp` command with its `live` feature, configure JEV access, and run from the repository root:
+
+```sh
+python3 examples/issue-evidence/classify.py --input issues.json --out /path/to/new-run --jpp /path/to/live-jpp
+python3 examples/issue-evidence/classify.py --input issues.json --out /path/to/bug-run --jpp /path/to/live-jpp --queue bug-priority
+```
+
+Both commands save a result, the stage inputs and reports, and J++ ledgers to the specified new directory. They do not change labels in the issue tracker. The command needs Python 3 and makes live model requests.
+
 [Next steps](ROADMAP.md): reusable source-library methods, consistent composition
 rules and an application using standalone source.
 

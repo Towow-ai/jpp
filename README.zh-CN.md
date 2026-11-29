@@ -31,6 +31,17 @@ CI 在干净的 Ubuntu 与 macOS 上装出 `jpp`、用装出来的程序跑这�
 构建时需要 Rust；安装后的原生程序无须 Python 或 Cargo。若同时安装了旧 Python
 版本，两者都叫 `jpp`，请使用原生程序的完整路径（`~/.cargo/bin/jpp`）区分。
 
+### 给 GitHub 工单分类
+
+[工单分类命令](examples/issue-evidence/README.md)接收含工单编号、标题和可选正文的 JSON。通用队列默认使用已验证的回看策略；缺陷优先队列保留原分类策略。先安装启用 `live` 特性的原生 `jpp` 并配置 JEV，在仓库根目录运行：
+
+```sh
+python3 examples/issue-evidence/classify.py --input issues.json --out /path/to/new-run --jpp /path/to/live-jpp
+python3 examples/issue-evidence/classify.py --input issues.json --out /path/to/bug-run --jpp /path/to/live-jpp --queue bug-priority
+```
+
+命令向指定的新目录保存结果、各阶段输入与报告、J++ 账本，不修改工单系统中的标签。运行需要 Python 3，并会真实调用模型。
+
 ## 我们最初感受到的直觉
 
 我们一直被算法的一种力量吸引：少量基本操作，经过合适的组织，可以处理令人惊讶的复杂问题。JEV 让我们想到，如果语义判断也能加入这些基本操作，与精确计算、搜索、生成和反馈结合，会出现什么？

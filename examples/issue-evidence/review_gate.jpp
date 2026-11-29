@@ -1,0 +1,24 @@
+// Review only an existing classification: no issue body is supplied here.
+import "../../rust/lib/derive/purpose.jpp";
+budget {calls: 8000, cost: 0.04, depth: 100000};
+
+let review_q = test("仅根据这条工单标题与当前分类，是否存在需要查看正文才能核实的具体歧义，以致正文可能改变当前分类？", "hush-review-existing-category");
+let items = map(input.rows, fn(row) { {on: mat({id: row.id, title: row.title, category: row.category})} });
+let readings = map(items, fn(item) { judge(state(item.on), review_q) });
+let decisions = map(derive_idx(items), fn(i) {
+    let e = cut(readings[i]);
+    let kind = exit_kind(e);
+    if kind == "act" { {decision: "yes", cause: unit, pend: []} }
+    else if kind == "ignore" { {decision: "no", cause: unit, pend: []} }
+    else {
+        {decision: "undecided", cause: unsure_cause(e),
+         pend: carry([], [element(items[i].on, e, {pos: i, q: review_q})], "review-gate")}
+    }
+});
+{
+    rows: map(derive_idx(items), fn(i) {
+        {id: input.rows[i].id, decision: decisions[i].decision,
+         cause: decisions[i].cause, key: key_of(readings[i])}
+    }),
+    pending: fold(decisions, [], fn(a, d) { concat(a, d.pend) })
+}
