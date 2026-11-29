@@ -5,7 +5,7 @@
 //! `gen_model`，没有则取 `model_id`）。只收有结构化键、不是复用条目、不是失败值的条目；同键先到先得（来源按给定
 //! 顺序、条目按序号）。宿主变换带「读外部状态，不跨运行缓存」位（`HostTransform.reads_external_state`，如料库标记的读写）的不收：
 //! 结果随外部状态变、键里没有那份状态（Z0206；位由宿主变换注册表定，Z0222）。
-//! 它是派生物，不落盘，可丢弃重建（`20` v2 §九「可丢弃」）。
+//! 索引是可丢弃重建的派生物（`20` v2 §九「可丢弃」）。
 //! 依据：B40（`20` v2 附录）；B151（`21` 步 19 追加项）；B74（本模块依赖 `jpp_ledger` 与 `jpp_effects` 的视图；`build` 的默认宿主变换表取自 `jpp_lib::standard_transforms`）
 
 use std::collections::HashMap;
@@ -43,49 +43,30 @@ impl CacheIndex {
     pub fn build_with(ledgers: &[(String, Ledger)], transforms: &TransformTable) -> CacheIndex {
         let mut ix = CacheIndex::default();
         for (source, l) in ledgers {
-            let gen_model = l
-                .header
-                .as_ref()
-                .map(|h| h.gen_model_or_default().to_string())
-                .unwrap_or_default();
-            for (i, e) in l.entries.iter().enumerate() {
-                let record = || CachedReading {
-                    record: serde_json::to_value(e).expect("账本条目可序列化"),
-                    source: format!("{source}#{}", i + 1),
-                };
-                match e {
-                    Entry::Judge {
-                        jkey: Some(jk),
-                        reused_from: None,
-                        ..
-                    } => {
-                        ix.judges
-                            .entry(jk.cache_key().digest())
-                            .or_insert_with(record);
-                    }
-                    Entry::Effect {
-                        ekey: Some(ek),
-                        reused_from: None,
-                        output,
-                        ..
-                    } if !是失败值(output) => {
-                        // 复用规则只在注册表里定（`EffectSpec.reuse`）：生成物带来源账本的生成器模型
-                        let d = match jpp_effects::by_name(&ek.kind).map(|s| s.reuse) {
-                            Some(ReuseRule::Generator) => ek.cache_digest(Some(&gen_model)),
-                            Some(ReuseRule::Method) if !读外部状态(ek, transforms) => {
-                                ek.cache_digest(None)
-                            }
-                            _ => None,
-                        };
-                        if let Some(d) = d {
-                            ix.effects.entry(d).or_insert_with(record);
-                        }
-                    }
-                    _ => {}
-                }
-            }
+            ix.extend_ledger(source, l, transforms);
         }
         ix
+    }
+
+    /// 以与批量构建相同的规则追加一份账本；已有键始终保留最先收录的来源。
+    pub fn extend_ledger(&mut self, source: &str, ledger: &Ledger, transforms: &TransformTable) {
+        let gen_model = ledger
+            .header
+            .as_ref()
+            .map(|h| h.gen_model_or_default())
+            .unwrap_or("");
+        for (i, e) in ledger.entries.iter().enumerate() {
+            if let Some((judge, digest, record)) =
+                candidate(e, source, i + 1, gen_model, transforms)
+            {
+                let map = if judge {
+                    &mut self.judges
+                } else {
+                    &mut self.effects
+                };
+                map.entry(digest).or_insert(record);
+            }
+        }
     }
 
     /// 各类条目数。
@@ -109,6 +90,47 @@ impl CacheIndex {
         }
         c
     }
+}
+
+/// 单一收录规则由内存索引和磁盘索引共用，避免两种路径产生不同的命中结果。
+pub(super) fn candidate(
+    e: &Entry,
+    source: &str,
+    seq: usize,
+    gen_model: &str,
+    transforms: &TransformTable,
+) -> Option<(bool, String, CachedReading)> {
+    let (judge, digest) = match e {
+        Entry::Judge {
+            jkey: Some(jk),
+            reused_from: None,
+            ..
+        } => (true, jk.cache_key().digest()),
+        Entry::Effect {
+            ekey: Some(ek),
+            reused_from: None,
+            output,
+            ..
+        } if !是失败值(output) => {
+            let digest = match jpp_effects::by_name(&ek.kind).map(|s| s.reuse) {
+                Some(ReuseRule::Generator) => ek.cache_digest(Some(gen_model)),
+                Some(ReuseRule::Method) if !读外部状态(ek, transforms) => {
+                    ek.cache_digest(None)
+                }
+                _ => None,
+            }?;
+            (false, digest)
+        }
+        _ => return None,
+    };
+    Some((
+        judge,
+        digest,
+        CachedReading {
+            record: serde_json::to_value(e).expect("账本条目可序列化"),
+            source: format!("{source}#{seq}"),
+        },
+    ))
 }
 
 fn 是失败值(output: &Json) -> bool {

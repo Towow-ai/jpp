@@ -533,7 +533,7 @@ pub fn run_checked(
             &mut evidence,
             &输入,
             runner::CacheArgs {
-                cache: 缓存.as_ref().map(|c| c as &dyn jpp::effects::CacheLookup),
+                cache: 缓存.as_deref(),
                 // 生成器身份进账本头（步 19）：给了 `--gen-model` 才有
                 gen_model: 生成器.as_ref().map(|g| g.model.clone()),
                 gen_profile_hash: 生成器.as_ref().map(|g| g.profile.hash.clone()),
@@ -742,58 +742,23 @@ pub fn run_checked(
 /// 不是账本的文件（解码不成、不是 UTF-8）跳过并计数。目录不存在按空缓存（stderr 说一句）；
 /// 其余读错误（路径不是目录、没有权限、I/O 出错）带路径报 `E-cache`，不悄悄当空缓存重新付费。
 /// 来源名取文件名。依据：B151（`21` 步 19 追加项）；公开 PR #37 评审 P2（读错误不许当空缓存）
-fn load_cache_dir(dir: &Path) -> Result<jpp::store::CacheIndex, String> {
+fn load_cache_dir(dir: &Path) -> Result<Box<dyn jpp::effects::CacheLookup>, String> {
     let io = |p: &Path, e: std::io::Error| format!("E-cache: --cache {}: {e}", p.display());
-    let rd = match fs::read_dir(dir) {
-        Ok(rd) => rd,
+    match fs::read_dir(dir) {
+        Ok(_) => (),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             eprintln!("缓存：{} 不存在，按空缓存", dir.display());
-            return Ok(jpp::store::CacheIndex::default());
+            return Ok(Box::new(jpp::store::CacheIndex::default()));
         }
         Err(e) => return Err(io(dir, e)),
-    };
-    let mut files: Vec<std::path::PathBuf> = vec![];
-    for e in rd {
-        let p = e.map_err(|e| io(dir, e))?.path();
-        if p.is_file() {
-            files.push(p);
-        }
     }
-    files.sort();
-    let mut ledgers = vec![];
-    let mut 跳过 = 0usize;
-    for f in &files {
-        let text = match fs::read_to_string(f) {
-            Ok(t) => t,
-            // 不是 UTF-8：不是账本，跳过
-            Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
-                跳过 += 1;
-                continue;
-            }
-            Err(e) => return Err(io(f, e)),
-        };
-        match jpp::store::migrations::ledger_v2::read_any(&text) {
-            Ok((l, _, _)) => {
-                let name = f
-                    .file_name()
-                    .map(|n| n.to_string_lossy().to_string())
-                    .unwrap_or_default();
-                ledgers.push((name, l));
-            }
-            Err(_) => 跳过 += 1,
-        }
-    }
-    let ix = jpp::store::CacheIndex::build(&ledgers);
-    let c = ix.counts();
+    let (ix, stats) = jpp::store::DiskCacheIndex::open(dir)?;
+    let c = stats.counts;
     eprintln!(
         "缓存：从 {} 份账本建索引（判断 {} 条、生成 {} 条、变换 {} 条），跳过 {} 个文件",
-        ledgers.len(),
-        c.judge,
-        c.gen_,
-        c.transform,
-        跳过
+        stats.ledgers, c.judge, c.gen_, c.transform, stats.skipped
     );
-    Ok(ix)
+    Ok(Box::new(ix))
 }
 
 /// 本次运行的 `(lib_version, bank_version)`：首跑总带序言；审计重放时不带序言算出的等于账本头就用它（旧账本、

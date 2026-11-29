@@ -28,6 +28,8 @@ jpp-runtime = { path = "../jpp-runtime" }
 jpp-syntax = { path = "../jpp-syntax" }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
+rusqlite = "0.32"
+sha2 = "0.10"
 ureq = { version = "2", features = ["json"], optional = true }
 
 [features]

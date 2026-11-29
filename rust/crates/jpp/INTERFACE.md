@@ -513,7 +513,8 @@ S 库 `lib/materials.jpp` 的 `review_material(opinion, about)`：把评审意�
 |---|---|
 | 缓存键 | 判断：`JudgeKey::cache_key()`（模型、状态、题、物理形式、渲染版本；选择题另含 `perm_seed`），不含调用位置与运行序号。`gen`：`EffectKey::cache_digest(模型)`，去掉调用位置、加生成器模型。`transform`：去掉调用位置，不加模型。`do`、`ask` 不复用（返回 `None`）。账本键不变 |
 | 同运行 | 一条判断有了答案（刷新落账、账本命中）即按缓存键记进本运行表；后来登记、账本键没命中的同缓存键判断直接取它。生成与变换同理（取回成功的才记）。同一次刷新里两个都还没回答的同键判断各发一次（本步不做） |
-| 跨运行 | `Session::with_cache(&dyn CacheLookup)` / `Interp::with_cache`；`jpp::store::CacheIndex::build(&[(来源名, Ledger)])` 从账本建索引（跳过复用条目与失败值，同键先到先得）。CLI `--cache <目录>`：目录不存在按空缓存，其余读错误带路径报 `E-cache`，不是账本的文件跳过。只凭账本的审计重放不查缓存 |
+| 跨运行 | `Session::with_cache(&dyn CacheLookup)` / `Interp::with_cache`；`jpp::store::CacheIndex::build(&[(来源名, Ledger)])` 从账本建索引，`extend_ledger(来源名, 账本, 变换表)` 用同一规则追加（跳过复用条目、失败值和读取外部状态的变换，同键先到先得）。CLI `--cache <目录>`：目录不存在按空缓存，其余读错误带路径报 `E-cache`，不是账本的文件跳过。只凭账本的审计重放不查缓存 |
+| CLI 磁盘索引 | CLI 按文件名排序读取目录，用 SHA-256 检查每份文件的内容，只重新解码变化的账本；每份账本分别处理，旧 v2 在内存迁移，v3–v5 照读。索引在 `$XDG_CACHE_HOME/jpp/ledger-index/`（未设置时为 `~/.cache/jpp/ledger-index/`），必须位于账本目录之外；Unix 下索引目录权限为 0700、数据库为 0600。索引包含账本条目，是可由原账本重建的派生数据；并发进程通过 SQLite 事务更新，每次运行持有一致的读取快照。内存消耗受单个账本大小影响，并非任意大小单文件均有固定内存上限 |
 | 复用条目 | 写进本账本：判断条目 `reused_from`（本运行第一次那条的账本键，或 `ext:<来源>#<序号>`）、`cost` 0、`tokens` 0、`call` 0、`layer` 0；效应条目 `reused_from`、`cost` 0。账本自足：只凭它重放照样命中；审计重放不把复用条目计入调用与费用；`observations` 剔除它 |
 | 生成器身份 | `Session::with_gen(模型, 画像哈希)`：账本头 `gen_model`、`gen_profile_hash`（为空不写，两种场合都比，不同报 `W-header`）；生成物缓存键里的模型取 `gen_model`，为空取 `model_id`。CLI 给了 `--gen-model` 才设 |
 | 报告 | `Outcome.cache: Option<CacheStats>`，给了跨运行缓存或本趟有命中时为 `Some`：`{hits {judge, gen, transform}, same_run, cross_run, saved_calls, requests {judge, gen, do, ask}}`；CLI 报告出 `cache` 一节 |

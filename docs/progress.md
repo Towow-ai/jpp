@@ -1,6 +1,16 @@
 # J++ progress / 项目进度
 
-Updated: 2026-10-05. This is a dated report, not an automatically updated dashboard.
+Updated: 2026-11-29.
+
+## 2026-11-29 · Incremental directory cache / 全量缓存目录按变化更新
+
+`jpp run ... --cache DIR` now indexes ledgers in a private SQLite file. On each run it checks source contents and decodes only the files that changed. Removing the winning source exposes the next eligible record in the original directory order. The input directory stays read-only.
+
+On macOS, a 25-message run against the original 311-file directory (492,019,066 bytes) used **167.2 MB** peak RSS on the first build and **81.0 MB** on the second run. The previous reader used **3,860.3 MB** and **3,785.7 MB** against an identical frozen copy. All 25 results and all 4,758 cached judgment answers and source references matched. Both new runs made zero external calls. The derived index occupied 582.2 MB on disk. MB is decimal. Synthetic tests cover modifications, deletions, ordering and concurrent read snapshots.
+
+原命令 `jpp run ... --cache DIR` 会为账本目录建立私有 SQLite 索引。每次核对源文件内容，只重新解析有变化的文件。命中来源被删后，按原有顺序取下一条可用记录。源目录只读。
+
+在 macOS 上，用 311 个文件的原目录（492,019,066 字节）处理同一批 25 封邮件，新版首次建索引峰值 **167.2 MB**，再次运行 **81.0 MB**。旧版读取相同内容的冻结副本，分别为 **3,860.3 MB** 和 **3,785.7 MB**。25 封的结果、4,758 条判断的原始答案和来源均一致，新版两次外部调用均为零。磁盘索引占 582.2 MB。以上 MB 均按十进制计。文件增删、顺序与并发读快照另有合成回归测试。
 
 ## 2026-10-05 (morning): Towow network — the composition cascade gets a budget; 10,000-person joins drop from $0.74 to $0.13 / 通爻网：组合级联有了预算，1 万人时每次接入由 $0.74 降到 $0.13
 
