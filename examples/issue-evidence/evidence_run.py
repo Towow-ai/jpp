@@ -245,7 +245,8 @@ def paired(rows, arm):
             "paired_difference_per_800": (b_only-a_only)/800,
             "all_rows_difference_per_800": (sum(r[f"{arm}_status"] == "correct" for r in rows)
                                             - sum(r["A_status"] == "correct" for r in rows))/800,
-            "interpretation": ("insufficient_pairs" if len(valid) < 760 else
+            "interpretation": ("descriptive_only" if arm != "B" else
+                               "insufficient_pairs" if len(valid) < 760 else
                                "support" if b_only > a_only and p < .05 else
                                "opposite" if a_only > b_only and p < .05 else "inconclusive")}
 

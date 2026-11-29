@@ -2,6 +2,12 @@
 
 Updated: 2026-11-29.
 
+## 2026-11-29 · Automatic evidence retrieval on 800 issues / 800 条工单自动取正文
+
+On the same 800 closed issues, the default handler retrieved 21 bodies. It raised correct classifications from 500 to 513 while increasing wrong classifications from 272 to 279. Unresolved issues fell from 28 to eight. Accuracy among answered issues stayed at 64.77%. Supplying every body produced 566 correct. The separately authored retrieval policy produced 543.
+
+同一批工单中，默认策略实际取了 21 条正文，比仅看标题多答对 13 条、多答错 7 条。两组已经作答的工单正确率均为 64.77%。全体 800 条的净收益来自把未决变为作答。四组均已运行，附逐条匿名结果、配对检验、已测正文长度及按 token 估算的费用。[方法与结果 / Methods and results](experiments/issue-evidence.md)
+
 ## 2026-11-29 · Reusing material after a policy change / 判断门槛变化后再用旧料库
 
 On a fixed reading of 0.75, `select_material` selected the item with a high threshold of 0.60. Repeating the run with the same library and threshold reused the decision with zero judgments. Raising the threshold to 0.90 put the item in `unsure` with either the warmed library or an empty library. Both stricter runs made one judgment in this CLI comparison, which did not supply a separate reading cache.

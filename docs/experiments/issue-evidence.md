@@ -29,3 +29,22 @@ python3 examples/issue-evidence/evidence_run.py \
   --profile rust/profiles/jev-1.13.0.json \
   --out /path/to/private-run
 ```
+
+## Results / 实测
+
+All four arms returned 800 rows, with zero technical failures. “Correct” means agreement with the maintainer label. Coverage is the fraction of issues with a decision.
+
+| Arm / 取料方式 | Bodies used / 读取正文 | Correct / 对 | Wrong / 错 | Unresolved / 未决 | Correct out of 800 | Coverage / 作答率 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A · Title / 仅标题 | 0 | 500 | 272 | 28 | 62.50% | 96.50% |
+| B · Default recovery / 默认未决时取料 | 21 | 513 | 279 | 8 | 64.125% | 99.00% |
+| C · Always read body / 总是给正文 | 800 | 566 | 205 | 29 | 70.75% | 96.375% |
+| D · Authored diagnostic / 作者显式询问 | 566 | 543 | 207 | 50 | 67.875% | 93.75% |
+
+The primary B–A comparison gained 13 correct answers and lost zero, among 800 valid pairs (two-sided exact McNemar p = 0.00024414). Every changed outcome began as an abstention. Of the 21 bodies retrieved, 13 led to a correct decision, seven to an incorrect decision and one remained unresolved. The other seven initial abstentions never fetched evidence. Correctness among answered issues was 500/772 (64.77%) for A and 513/792 (64.77%) for B.
+
+默认取料让全体工单的答对率提高 1.625 个百分点。原来已经答错的 272 条一条也没纠正，改善来自未决工单转为作答。直接给正文和作者策略只作描述。直接给正文相对仅标题让 95 条从不正确变为正确，同时让 29 条从正确变为不正确。作者策略另有 23 条未能决定是否取正文。
+
+The CLI recorded 800, 0, 802 and 911 fresh calls for A, B, C and D respectively. B reused observations already paid for in A and C. D included runtime diagnostic calls. Total estimated cost was USD 0.17215 from the profile and recorded tokens. We preserved all issue text, including 194 bodies in C exceeding the profile's tested 1,800-token context range. The sample has equal counts across four maintainer labels drawn from 14 repositories. Costs and accuracy from these cached runs need that context.
+
+正文没有截短。直接给正文组中，194 条超过画像已验证的 1,800 token 语境长度。默认组这次新增付费调用为零，因为标题和正文读数已由另外两组取得。总费用是按画像单价和运行时记录估算的金额。四组各取一批 50 条用账本离线重放，完整返回值一致，新增调用均为零。[匿名逐条结果 / Anonymous per-issue outcomes](issue-evidence-scores.csv)
