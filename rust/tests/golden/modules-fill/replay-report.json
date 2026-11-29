@@ -14,59 +14,59 @@
       "grade": "Answer",
       "item": "f0399d254580",
       "releases": false,
-      "site": 59483
+      "site": 60782
     },
     {
       "exit": "pick(4)",
       "grade": "Answer",
       "item": "f33fda9712d2",
       "releases": false,
-      "site": 59483
+      "site": 60782
     },
     {
       "exit": "at(1)",
       "grade": "Answer",
       "item": "a1deb259b52a",
       "releases": false,
-      "site": 83470
+      "site": 84769
     },
     {
       "exit": "pick(1)",
       "grade": "Answer",
       "item": "3d599ec1b8e1",
       "releases": false,
-      "site": 84592
+      "site": 85891
     },
     {
       "exit": "at(2)",
       "grade": "Answer",
       "item": "be3dbeb0a475",
       "releases": false,
-      "site": 83470
+      "site": 84769
     },
     {
       "exit": "pick(0)",
       "grade": "Answer",
       "item": "97bc379186fa",
       "releases": false,
-      "site": 84592
+      "site": 85891
     },
     {
       "exit": "at(0)",
       "grade": "Answer",
       "item": "7fe70b93df45",
       "releases": false,
-      "site": 83470
+      "site": 84769
     },
     {
       "exit": "pick(2)",
       "grade": "Answer",
       "item": "a30a30b8b823",
       "releases": false,
-      "site": 84592
+      "site": 85891
     }
   ],
-  "fixture_description": "Synthetic fixed observations for modules-fill.jpp (construction check only; not model evaluation). B0478: the author fills the modules only; both predicates miss the question bank (\"none of these\"), so the rules assemble a measure question (three levels) and a select question (four candidates); reference goes to the ref slot, context to ctx, presupposition to the form.",
+  "fixture_description": "Synthetic fixed observations for modules-fill.jpp (construction check only; not model evaluation). B0478: the author fills the modules only; both predicates miss the question bank (\"none of these\"), so the rules assemble a measure question (three levels) and a select question (four candidates); reference goes to the ref slot, context to ctx, presupposition to the form. Added labeled observations reuse the original synthetic answers for deterministic regression only; they are not live model observations.",
   "improve": [
     {
       "companions": [
@@ -522,8 +522,8 @@
         "note": "「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -533,8 +533,8 @@
         "note": "「题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」的前提在这份材料上成立吗？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -544,8 +544,8 @@
         "note": "「题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -555,8 +555,8 @@
         "note": "「把题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -566,8 +566,8 @@
         "note": "「判断题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -577,8 +577,8 @@
         "note": "「题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」要判得更明确，最缺哪一类信息？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -588,8 +588,8 @@
         "note": "「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -599,8 +599,8 @@
         "note": "「题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」的前提在这份材料上成立吗？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -610,8 +610,8 @@
         "note": "「题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -621,8 +621,8 @@
         "note": "「把题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -632,8 +632,8 @@
         "note": "「判断题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -643,8 +643,8 @@
         "note": "「题「这段话要判断的事，和下列哪一道已认证的题问的是同一件事？」要判得更明确，最缺哪一类信息？」",
         "replayed": true,
         "site": {
-          "end": 59465,
-          "start": 59422
+          "end": 60764,
+          "start": 60721
         }
       },
       {
@@ -654,8 +654,8 @@
         "note": "「就这份材料来说，这套房满足租客需求的程度落在哪一档？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -665,8 +665,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」的前提在这份材料上成立吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -676,8 +676,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -687,8 +687,8 @@
         "note": "「把题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -698,8 +698,8 @@
         "note": "「判断题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -709,8 +709,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」要判得更明确，最缺哪一类信息？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -720,8 +720,8 @@
         "note": "「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -731,8 +731,8 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」的前提在这份材料上成立吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -742,8 +742,8 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -753,8 +753,8 @@
         "note": "「把题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -764,8 +764,8 @@
         "note": "「判断题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -775,8 +775,8 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」要判得更明确，最缺哪一类信息？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -786,8 +786,8 @@
         "note": "「就这份材料来说，这套房满足租客需求的程度落在哪一档？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -797,8 +797,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」的前提在这份材料上成立吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -808,8 +808,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -819,8 +819,8 @@
         "note": "「把题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -830,8 +830,8 @@
         "note": "「判断题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -841,8 +841,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」要判得更明确，最缺哪一类信息？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -852,8 +852,8 @@
         "note": "「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -863,8 +863,8 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」的前提在这份材料上成立吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -874,8 +874,8 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -885,8 +885,8 @@
         "note": "「把题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -896,8 +896,8 @@
         "note": "「判断题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -907,8 +907,8 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」要判得更明确，最缺哪一类信息？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -918,8 +918,8 @@
         "note": "「就这份材料来说，这套房满足租客需求的程度落在哪一档？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -929,8 +929,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」的前提在这份材料上成立吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -940,8 +940,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -951,8 +951,8 @@
         "note": "「把题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -962,8 +962,8 @@
         "note": "「判断题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -973,8 +973,8 @@
         "note": "「题「就这份材料来说，这套房满足租客需求的程度落在哪一档？」要判得更明确，最缺哪一类信息？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -984,8 +984,8 @@
         "note": "「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -995,8 +995,8 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」的前提在这份材料上成立吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -1006,8 +1006,8 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -1017,8 +1017,8 @@
         "note": "「把题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -1028,8 +1028,8 @@
         "note": "「判断题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       },
       {
@@ -1039,14 +1039,14 @@
         "note": "「题「就这份材料来说，这套房对这位租客最大的不合适之处是下列哪一项？」要判得更明确，最缺哪一类信息？」",
         "replayed": true,
         "site": {
-          "end": 78546,
-          "start": 78530
+          "end": 79845,
+          "start": 79829
         }
       }
     ],
     "warnings": [
-      "W-window-untested: @59422 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕",
-      "W-window-untested: @78530 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕"
+      "W-window-untested: @60721 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕",
+      "W-window-untested: @79829 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕"
     ]
   },
   "value": {
@@ -1165,6 +1165,6 @@
         }
       }
     ],
-    "version": "derive-22"
+    "version": "derive-24"
   }
 }

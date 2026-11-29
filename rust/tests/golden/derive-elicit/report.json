@@ -40,7 +40,7 @@
       "item": "c2ea736165f9",
       "pos": 0,
       "releases": false,
-      "site": 84370
+      "site": 86352
     },
     {
       "delta_unknown": true,
@@ -50,7 +50,7 @@
       "item": "338852eeba71",
       "pos": 1,
       "releases": false,
-      "site": 84370
+      "site": 86352
     },
     {
       "delta_unknown": true,
@@ -60,7 +60,7 @@
       "item": "6e2072d92cf5",
       "pos": 2,
       "releases": false,
-      "site": 84370
+      "site": 86352
     },
     {
       "delta_unknown": true,
@@ -70,7 +70,7 @@
       "item": "65a7bbd37d36",
       "pos": 0,
       "releases": false,
-      "site": 84798
+      "site": 86780
     },
     {
       "delta_unknown": true,
@@ -80,7 +80,7 @@
       "item": "63caff23f0c7",
       "pos": 1,
       "releases": false,
-      "site": 84798
+      "site": 86780
     },
     {
       "delta_unknown": true,
@@ -90,7 +90,7 @@
       "item": "ed6f150538f8",
       "pos": 2,
       "releases": false,
-      "site": 84798
+      "site": 86780
     },
     {
       "exit": "pick(1)",
@@ -100,7 +100,7 @@
       "site": 6960
     }
   ],
-  "fixture_description": "Synthetic fixed observations and generator output for derive-elicit.jpp (construction check only; not model evaluation). Step 28: the author's attribute question falls in the declared band, has no deterministic refinement, so the generator proposes five candidates; two are rejected by static diagnosis, one by the judge diagnosis, and width 1 keeps the three-way select over the yes/no question.",
+  "fixture_description": "Synthetic fixed observations and generator output for derive-elicit.jpp (construction check only; not model evaluation). Step 28: the author's attribute question falls in the declared band, has no deterministic refinement, so the generator proposes five candidates; two are rejected by static diagnosis, one by the judge diagnosis, and width 1 keeps the three-way select over the yes/no question. Added labeled observations reuse the original synthetic answers for deterministic regression only; they are not live model observations.",
   "improve": [
     {
       "companions": [
@@ -663,13 +663,13 @@
       },
       {
         "cost": 0.0,
-        "key": "657ec55e77fd5225634f1a1b",
+        "key": "4b523509046d1c11701736cf",
         "kind": "gen",
-        "note": "下面这道题判不下来（原因：unsure(band)）：「这份提案可行吗？」。请提出更字面、更容易从材料里直接判断的下一道题，写成 JSON 对象，一个候选一个对象：{\"op\": \"test\" 或 \"select\", \"text\": 题面, \"over\": [候选…]（select 才有）, \"presupposition\": 前提（可省）, \"evidence\": [要用到的参照槽，如 \"ref\"]（可省）, \"request\": 请求（可省；是非题 \"whether\"，K 选一 \"one\"）}。题面里不要用花括号。出题守则，按十个模块逐项想：材料——只问面前这份材料里能看到的东西；谓词——一道题只判一件事，不要把两个条件连在一起，也不要问「这份材料有没有帮助判断」这类关于判断本身的题；切法——是非题问能答是或否的事，K 选一给出互不重叠的候选；请求——说清要选一个还是全部；前提——题默认成立的事写进 presupposition；语境——需要的背景写进题面，不指望读题的人自己补；参照——比较时写明和什么比，要对照参照材料才能判的写 evidence；预算——判断很便宜，能判的都出成题，不为省调用合并或删掉有用的题；拿不准去向——这道题判不下来时程序会把它细化成更字面的子题、问缺哪类信息补上再判、或带原因转交，所以题面要写清判断依据落在材料的哪一部分，拿不准时最该补的是哪类信息；完成条件——每道题的答案都要让原题的可能答案变少。",
+        "note": "下面这道题判不下来（原因：unsure(band)）：「这份提案可行吗？」。请提出更字面、更容易从材料里直接判断的下一道题，写成 JSON 对象，一个候选一个对象：{\"op\": \"test\" 或 \"select\", \"text\": 题面, \"over\": [候选…]（select 才有）, \"presupposition\": 前提（可省）, \"evidence\": [要用到的参照槽，如 \"ref\"]（可省）, \"request\": 请求（可省；是非题 \"whether\"，K 选一 \"one\"），\"labels\": {\"yes\": 答是的含义, \"no\": 答否的含义}（是非题可省）}。题面里不要用花括号。出题守则，按十个模块逐项想：材料——只问面前这份材料里能看到的东西；谓词——一道题只判一件事，不要把两个条件连在一起，也不要问「这份材料有没有帮助判断」这类关于判断本身的题；切法——是非题问能答是或否的事，K 选一给出互不重叠的候选；请求——说清要选一个还是全部；前提——题默认成立的事写进 presupposition；语境——需要的背景写进题面，不指望读题的人自己补；参照——比较时写明和什么比，要对照参照材料才能判的写 evidence；预算——判断很便宜，能判的都出成题，不为省调用合并或删掉有用的题；拿不准去向——这道题判不下来时程序会把它细化成更字面的子题、问缺哪类信息补上再判、或带原因转交，所以题面要写清判断依据落在材料的哪一部分，拿不准时最该补的是哪类信息；完成条件——每道题的答案都要让原题的可能答案变少。",
         "replayed": false,
         "site": {
-          "end": 68220,
-          "start": 68169
+          "end": 70202,
+          "start": 70151
         }
       },
       {
@@ -679,8 +679,8 @@
         "note": "",
         "replayed": false,
         "site": {
-          "end": 72231,
-          "start": 72174
+          "end": 74213,
+          "start": 74156
         }
       },
       {
@@ -690,8 +690,8 @@
         "note": "",
         "replayed": false,
         "site": {
-          "end": 72231,
-          "start": 72174
+          "end": 74213,
+          "start": 74156
         }
       },
       {
@@ -701,8 +701,8 @@
         "note": "",
         "replayed": false,
         "site": {
-          "end": 72231,
-          "start": 72174
+          "end": 74213,
+          "start": 74156
         }
       },
       {
@@ -712,8 +712,8 @@
         "note": "",
         "replayed": false,
         "site": {
-          "end": 72231,
-          "start": 72174
+          "end": 74213,
+          "start": 74156
         }
       },
       {
@@ -723,8 +723,8 @@
         "note": "",
         "replayed": false,
         "site": {
-          "end": 72231,
-          "start": 72174
+          "end": 74213,
+          "start": 74156
         }
       },
       {
@@ -734,8 +734,8 @@
         "note": "「这道题里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -745,8 +745,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」的前提在这份材料上成立吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -756,8 +756,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -767,8 +767,8 @@
         "note": "「把题「这道题里是否有两个或更多需要分别回答的判断？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -778,8 +778,8 @@
         "note": "「判断题「这道题里是否有两个或更多需要分别回答的判断？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -789,8 +789,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」要判得更明确，最缺哪一类信息？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -800,8 +800,8 @@
         "note": "「这道题里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -811,8 +811,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」的前提在这份材料上成立吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -822,8 +822,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -833,8 +833,8 @@
         "note": "「把题「这道题里是否有两个或更多需要分别回答的判断？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -844,8 +844,8 @@
         "note": "「判断题「这道题里是否有两个或更多需要分别回答的判断？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -855,8 +855,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」要判得更明确，最缺哪一类信息？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -866,8 +866,8 @@
         "note": "「这道题里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -877,8 +877,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」的前提在这份材料上成立吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -888,8 +888,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -899,8 +899,8 @@
         "note": "「把题「这道题里是否有两个或更多需要分别回答的判断？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -910,8 +910,8 @@
         "note": "「判断题「这道题里是否有两个或更多需要分别回答的判断？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -921,8 +921,8 @@
         "note": "「题「这道题里是否有两个或更多需要分别回答的判断？」要判得更明确，最缺哪一类信息？」",
         "replayed": false,
         "site": {
-          "end": 84436,
-          "start": 84370
+          "end": 86418,
+          "start": 86352
         }
       },
       {
@@ -932,8 +932,8 @@
         "note": "「上下文里那道题问的东西，这段材料里有没有？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -943,8 +943,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」的前提在这份材料上成立吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -954,8 +954,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -965,8 +965,8 @@
         "note": "「把题「上下文里那道题问的东西，这段材料里有没有？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -976,8 +976,8 @@
         "note": "「判断题「上下文里那道题问的东西，这段材料里有没有？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -987,8 +987,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」要判得更明确，最缺哪一类信息？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -998,8 +998,8 @@
         "note": "「上下文里那道题问的东西，这段材料里有没有？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1009,8 +1009,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」的前提在这份材料上成立吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1020,8 +1020,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1031,8 +1031,8 @@
         "note": "「把题「上下文里那道题问的东西，这段材料里有没有？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1042,8 +1042,8 @@
         "note": "「判断题「上下文里那道题问的东西，这段材料里有没有？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1053,8 +1053,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」要判得更明确，最缺哪一类信息？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1064,8 +1064,8 @@
         "note": "「上下文里那道题问的东西，这段材料里有没有？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1075,8 +1075,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」的前提在这份材料上成立吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1086,8 +1086,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」里是否有两个或更多需要分别回答的判断？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1097,8 +1097,8 @@
         "note": "「把题「上下文里那道题问的东西，这段材料里有没有？」按更细的情形分开问，会比整体问更容易答准吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1108,8 +1108,8 @@
         "note": "「判断题「上下文里那道题问的东西，这段材料里有没有？」需要的参照对象和语境，这段材料里给够了吗？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1119,8 +1119,8 @@
         "note": "「题「上下文里那道题问的东西，这段材料里有没有？」要判得更明确，最缺哪一类信息？」",
         "replayed": false,
         "site": {
-          "end": 84874,
-          "start": 84798
+          "end": 86856,
+          "start": 86780
         }
       },
       {
@@ -1192,8 +1192,8 @@
     ],
     "warnings": [
       "W-window-untested: @8111 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕",
-      "W-window-untested: @84370 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕",
-      "W-window-untested: @84798 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕"
+      "W-window-untested: @86352 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕",
+      "W-window-untested: @86780 画像没有测过窗口（window），对象长度不核；超窗的语境可能接管读数而无痕"
     ]
   },
   "value": {
@@ -1237,6 +1237,6 @@
         ]
       }
     ],
-    "version": "derive-22"
+    "version": "derive-24"
   }
 }
