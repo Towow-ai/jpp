@@ -1,0 +1,31 @@
+// 读取通爻网络实际发布的构型、方案与补料请求；发布可被世界常驻程序消费的进展。
+budget {calls: 0, cost: 0, depth: 8};
+resident matching on [network] {
+    let network = source("network");
+    if network == () {
+        {phase: "waiting"}
+    } else {
+        let configs = map(network.configs, fn(c) {
+            {id: c.id, version: c.version, cell_version: c.cell_version, members: c.members,
+             status: if c.has_plan { if c.draft { "draft" } else { "ready" } } else { "matching" },
+             title: c.title, summary: c.summary, shape: c.shape, roles: c.roles,
+             location: c.location, source_event_id: c.source_event_id}
+        });
+        let requests = map(network.requests, fn(r) {
+            {id: r.id, version: r.version, cell_version: r.cell_version, members: r.members, status: "needs_info",
+             title: r.title, summary: r.summary, shape: r.shape, roles: r.roles,
+             location: r.location, source_event_id: r.source_event_id}
+        });
+        let withdrawn = map(network.tombstones, fn(t) {
+            {id: t.id, version: t.version, cell_version: t.cell_version, members: t.members,
+             status: if t.reason == "leave" { "withdrawn" } else { "blocked" },
+             title: t.title, summary: t.summary, shape: t.shape, roles: t.roles,
+             location: t.location, source_event_id: t.source_event_id}
+        });
+        let out = {event_id: network.event_id, time: network.time, label: network.label,
+                   members: network.members, proposals: concat(concat(configs, requests), withdrawn),
+                   changes: network.changes, trace: network.trace};
+        progress(with(out, "phase", "progress"));
+        with(out, "phase", "settled")
+    }
+}

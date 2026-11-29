@@ -1,0 +1,37 @@
+// 世界常驻程序消费 matching 的进展；物体与动作只从实际网络发布派生。
+budget {calls: 0, cost: 0, depth: 8};
+resident world on [] {
+    let matching = peek("matching");
+    if matching == () || matching.phase == "waiting" {
+        {phase: "waiting"}
+    } else {
+        let objects = map(matching.proposals, fn(p) {
+            {id: "object:" + p.id, kind: "collaboration", proposal_id: p.id,
+             members: p.members, status: p.status, shape: p.shape, roles: p.roles,
+             summary: p.summary, location: p.location,
+             source_event_id: p.source_event_id}
+        });
+        let actions = map(matching.changes, fn(e) {
+            {id: "action:" + e.event_id,
+             type: if e.cell == "world" {
+                 if e.status == "removed" { "member_leave" }
+                 else if e.previous { "member_update" } else { "member_join" }
+             } else if e.cell == "request" {
+                 if e.status == "sent" { "information_requested" } else { "information_answered" }
+             } else if e.cell == "reply" {
+                 if e.status == "removed" { "information_withdrawn" } else { "information_supplied" }
+             } else if e.cell == "config" {
+                 if e.status == "removed" { if e.reason == "leave" { "proposal_withdrawn" } else { "proposal_blocked" } }
+                 else { "proposal_formed" }
+             } else {
+                 if e.status == "removed" { "plan_removed" }
+                 else if e.draft { "plan_drafted" } else { "plan_ready" }
+             },
+             actors: e.members, proposal_id: e.proposal_id, location: e.location,
+             source_event_id: e.event_id}
+        });
+        {event_id: matching.event_id, time: matching.time, label: matching.label,
+         members: matching.members, proposals: matching.proposals, objects: objects,
+         actions: actions, phase: matching.phase, trace: matching.trace}
+    }
+}

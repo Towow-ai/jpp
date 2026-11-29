@@ -1,0 +1,2651 @@
+{
+  "schema_version": "shared-world/1",
+  "frames": [
+    {
+      "actions": [
+        {
+          "actors": [
+            "d"
+          ],
+          "id": "action:jx-000001",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000001",
+          "type": "member_join"
+        },
+        {
+          "actors": [
+            "e"
+          ],
+          "id": "action:jx-000008",
+          "location": {
+            "label": "社区餐厅",
+            "place_id": "kitchen",
+            "x": 19,
+            "z": 7
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000008",
+          "type": "member_join"
+        },
+        {
+          "actors": [
+            "d",
+            "e"
+          ],
+          "id": "action:jx-000040",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "proposal_id": "cfg:d+e",
+          "source_event_id": "jx-000040",
+          "type": "proposal_formed"
+        },
+        {
+          "actors": [
+            "d",
+            "e"
+          ],
+          "id": "action:jx-000048",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "proposal_id": "cfg:d+e",
+          "source_event_id": "jx-000048",
+          "type": "plan_drafted"
+        },
+        {
+          "actors": [
+            "a"
+          ],
+          "id": "action:jx-000052",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000052",
+          "type": "member_join"
+        },
+        {
+          "actors": [
+            "b"
+          ],
+          "id": "action:jx-000099",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000099",
+          "type": "member_join"
+        },
+        {
+          "actors": [
+            "b",
+            "a"
+          ],
+          "id": "action:jx-000116",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000116",
+          "type": "information_requested"
+        },
+        {
+          "actors": [
+            "a",
+            "b"
+          ],
+          "id": "action:jx-000117",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000117",
+          "type": "information_requested"
+        }
+      ],
+      "event_id": "host-0004",
+      "label": "等待补料",
+      "members": [
+        {
+          "id": "d",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "name": "苏禾",
+          "present": true,
+          "role": "菜园主"
+        },
+        {
+          "id": "e",
+          "location": {
+            "label": "社区餐厅",
+            "place_id": "kitchen",
+            "x": 19,
+            "z": 7
+          },
+          "name": "许青",
+          "present": true,
+          "role": "社区餐厅"
+        },
+        {
+          "id": "a",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "name": "林岚",
+          "present": true,
+          "role": "活动发起人"
+        },
+        {
+          "id": "b",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "name": "周远",
+          "present": true,
+          "role": "空间设计师"
+        }
+      ],
+      "objects": [
+        {
+          "id": "object:cfg:d+e",
+          "kind": "collaboration",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "proposal_id": "cfg:d+e",
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单"
+        },
+        {
+          "id": "object:request:a|b|时间安排",
+          "kind": "collaboration",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "proposal_id": "request:a|b|时间安排",
+          "roles": {},
+          "shape": "request",
+          "source_event_id": "jx-000116",
+          "status": "needs_info",
+          "summary": "读 B 的世界，B（或 B 身边的人）能对 A 现在的状态或需要做点实在的事吗？"
+        },
+        {
+          "id": "object:request:b|a|时间安排",
+          "kind": "collaboration",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "proposal_id": "request:b|a|时间安排",
+          "roles": {},
+          "shape": "request",
+          "source_event_id": "jx-000117",
+          "status": "needs_info",
+          "summary": "读 B 的世界，B（或 B 身边的人）能对 A 现在的状态或需要做点实在的事吗？"
+        }
+      ],
+      "phase": "settled",
+      "proposals": [
+        {
+          "cell_version": 1,
+          "id": "cfg:d+e",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单",
+          "title": "苏禾、许青的协作方案",
+          "version": 48
+        },
+        {
+          "cell_version": null,
+          "id": "request:a|b|时间安排",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "roles": {},
+          "shape": "request",
+          "source_event_id": "jx-000116",
+          "status": "needs_info",
+          "summary": "读 B 的世界，B（或 B 身边的人）能对 A 现在的状态或需要做点实在的事吗？",
+          "title": "等待补充：时间安排",
+          "version": 116
+        },
+        {
+          "cell_version": null,
+          "id": "request:b|a|时间安排",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "roles": {},
+          "shape": "request",
+          "source_event_id": "jx-000117",
+          "status": "needs_info",
+          "summary": "读 B 的世界，B（或 B 身边的人）能对 A 现在的状态或需要做点实在的事吗？",
+          "title": "等待补充：时间安排",
+          "version": 117
+        }
+      ],
+      "time": 1,
+      "trace": {
+        "engine_event_ids": [
+          "jx-000001",
+          "jx-000002",
+          "jx-000003",
+          "jx-000004",
+          "jx-000005",
+          "jx-000006",
+          "jx-000007",
+          "jx-000008",
+          "jx-000009",
+          "jx-000010",
+          "jx-000011",
+          "jx-000012",
+          "jx-000013",
+          "jx-000014",
+          "jx-000015",
+          "jx-000016",
+          "jx-000017",
+          "jx-000018",
+          "jx-000019",
+          "jx-000020",
+          "jx-000021",
+          "jx-000022",
+          "jx-000023",
+          "jx-000024",
+          "jx-000025",
+          "jx-000026",
+          "jx-000027",
+          "jx-000028",
+          "jx-000029",
+          "jx-000030",
+          "jx-000031",
+          "jx-000032",
+          "jx-000033",
+          "jx-000034",
+          "jx-000035",
+          "jx-000036",
+          "jx-000037",
+          "jx-000038",
+          "jx-000039",
+          "jx-000040",
+          "jx-000041",
+          "jx-000042",
+          "jx-000043",
+          "jx-000044",
+          "jx-000045",
+          "jx-000046",
+          "jx-000047",
+          "jx-000048",
+          "jx-000049",
+          "jx-000050",
+          "jx-000051",
+          "jx-000052",
+          "jx-000053",
+          "jx-000054",
+          "jx-000055",
+          "jx-000056",
+          "jx-000057",
+          "jx-000058",
+          "jx-000059",
+          "jx-000060",
+          "jx-000061",
+          "jx-000062",
+          "jx-000063",
+          "jx-000064",
+          "jx-000065",
+          "jx-000066",
+          "jx-000067",
+          "jx-000068",
+          "jx-000069",
+          "jx-000070",
+          "jx-000071",
+          "jx-000072",
+          "jx-000073",
+          "jx-000074",
+          "jx-000075",
+          "jx-000076",
+          "jx-000077",
+          "jx-000078",
+          "jx-000079",
+          "jx-000080",
+          "jx-000081",
+          "jx-000082",
+          "jx-000083",
+          "jx-000084",
+          "jx-000085",
+          "jx-000086",
+          "jx-000087",
+          "jx-000088",
+          "jx-000089",
+          "jx-000090",
+          "jx-000091",
+          "jx-000092",
+          "jx-000093",
+          "jx-000094",
+          "jx-000095",
+          "jx-000096",
+          "jx-000097",
+          "jx-000098",
+          "jx-000099",
+          "jx-000100",
+          "jx-000101",
+          "jx-000102",
+          "jx-000103",
+          "jx-000104",
+          "jx-000105",
+          "jx-000106",
+          "jx-000107",
+          "jx-000108",
+          "jx-000109",
+          "jx-000110",
+          "jx-000111",
+          "jx-000112",
+          "jx-000113",
+          "jx-000114",
+          "jx-000115",
+          "jx-000116",
+          "jx-000117",
+          "jx-000118",
+          "jx-000119",
+          "jx-000120",
+          "jx-000121",
+          "jx-000122",
+          "jx-000123",
+          "jx-000124",
+          "jx-000125",
+          "jx-000126",
+          "jx-000127",
+          "jx-000128",
+          "jx-000129",
+          "jx-000130",
+          "jx-000131",
+          "jx-000132",
+          "jx-000133",
+          "jx-000134",
+          "jx-000135",
+          "jx-000136",
+          "jx-000137",
+          "jx-000138",
+          "jx-000139",
+          "jx-000140",
+          "jx-000141",
+          "jx-000142",
+          "jx-000143",
+          "jx-000144",
+          "jx-000145",
+          "jx-000146",
+          "jx-000147",
+          "jx-000148",
+          "jx-000149",
+          "jx-000150",
+          "jx-000151",
+          "jx-000152",
+          "jx-000153",
+          "jx-000154",
+          "jx-000155",
+          "jx-000156",
+          "jx-000157",
+          "jx-000158",
+          "jx-000159",
+          "jx-000160",
+          "jx-000161",
+          "jx-000162",
+          "jx-000163",
+          "jx-000164",
+          "jx-000165",
+          "jx-000166",
+          "jx-000167",
+          "jx-000168",
+          "jx-000169",
+          "jx-000170",
+          "jx-000171",
+          "jx-000172",
+          "jx-000173",
+          "jx-000174"
+        ],
+        "source_event_id": "host-0004",
+        "resident_epoch": 1,
+        "matching_version": 2,
+        "world_version": 2
+      },
+      "version": 2
+    },
+    {
+      "actions": [
+        {
+          "actors": [
+            "c"
+          ],
+          "id": "action:jx-000175",
+          "location": {
+            "label": "配送点",
+            "place_id": "depot",
+            "x": 7,
+            "z": -7
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000175",
+          "type": "member_join"
+        },
+        {
+          "actors": [
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000260",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "proposal_id": "cfg:b+c",
+          "source_event_id": "jx-000260",
+          "type": "proposal_formed"
+        },
+        {
+          "actors": [
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000331",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "proposal_id": "cfg:b+c",
+          "source_event_id": "jx-000331",
+          "type": "plan_drafted"
+        }
+      ],
+      "event_id": "host-0005",
+      "label": "第三人加入",
+      "members": [
+        {
+          "id": "d",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "name": "苏禾",
+          "present": true,
+          "role": "菜园主"
+        },
+        {
+          "id": "e",
+          "location": {
+            "label": "社区餐厅",
+            "place_id": "kitchen",
+            "x": 19,
+            "z": 7
+          },
+          "name": "许青",
+          "present": true,
+          "role": "社区餐厅"
+        },
+        {
+          "id": "a",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "name": "林岚",
+          "present": true,
+          "role": "活动发起人"
+        },
+        {
+          "id": "b",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "name": "周远",
+          "present": true,
+          "role": "空间设计师"
+        },
+        {
+          "id": "c",
+          "location": {
+            "label": "配送点",
+            "place_id": "depot",
+            "x": 7,
+            "z": -7
+          },
+          "name": "顾言",
+          "present": true,
+          "role": "配送协调人"
+        }
+      ],
+      "objects": [
+        {
+          "id": "object:cfg:b+c",
+          "kind": "collaboration",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "b",
+            "c"
+          ],
+          "proposal_id": "cfg:b+c",
+          "roles": {
+            "b": "受益方",
+            "c": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000331",
+          "status": "draft",
+          "summary": "周远：需要need:delivery，展台和工具需要运输到场；提供offer:design，设计并搭建手作展台；顾言：需要need:other，希望参与社区活动；提供offer:delivery，运输展台和工具"
+        },
+        {
+          "id": "object:cfg:d+e",
+          "kind": "collaboration",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "proposal_id": "cfg:d+e",
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单"
+        },
+        {
+          "id": "object:request:a|b|时间安排",
+          "kind": "collaboration",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "proposal_id": "request:a|b|时间安排",
+          "roles": {},
+          "shape": "request",
+          "source_event_id": "jx-000116",
+          "status": "needs_info",
+          "summary": "读 B 的世界，B（或 B 身边的人）能对 A 现在的状态或需要做点实在的事吗？"
+        },
+        {
+          "id": "object:request:b|a|时间安排",
+          "kind": "collaboration",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "proposal_id": "request:b|a|时间安排",
+          "roles": {},
+          "shape": "request",
+          "source_event_id": "jx-000117",
+          "status": "needs_info",
+          "summary": "读 B 的世界，B（或 B 身边的人）能对 A 现在的状态或需要做点实在的事吗？"
+        }
+      ],
+      "phase": "settled",
+      "proposals": [
+        {
+          "cell_version": 1,
+          "id": "cfg:b+c",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "b",
+            "c"
+          ],
+          "roles": {
+            "b": "受益方",
+            "c": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000331",
+          "status": "draft",
+          "summary": "周远：需要need:delivery，展台和工具需要运输到场；提供offer:design，设计并搭建手作展台；顾言：需要need:other，希望参与社区活动；提供offer:delivery，运输展台和工具",
+          "title": "周远、顾言的协作方案",
+          "version": 331
+        },
+        {
+          "cell_version": 1,
+          "id": "cfg:d+e",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单",
+          "title": "苏禾、许青的协作方案",
+          "version": 48
+        },
+        {
+          "cell_version": null,
+          "id": "request:a|b|时间安排",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "roles": {},
+          "shape": "request",
+          "source_event_id": "jx-000116",
+          "status": "needs_info",
+          "summary": "读 B 的世界，B（或 B 身边的人）能对 A 现在的状态或需要做点实在的事吗？",
+          "title": "等待补充：时间安排",
+          "version": 116
+        },
+        {
+          "cell_version": null,
+          "id": "request:b|a|时间安排",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "roles": {},
+          "shape": "request",
+          "source_event_id": "jx-000117",
+          "status": "needs_info",
+          "summary": "读 B 的世界，B（或 B 身边的人）能对 A 现在的状态或需要做点实在的事吗？",
+          "title": "等待补充：时间安排",
+          "version": 117
+        }
+      ],
+      "time": 2,
+      "trace": {
+        "engine_event_ids": [
+          "jx-000175",
+          "jx-000176",
+          "jx-000177",
+          "jx-000178",
+          "jx-000179",
+          "jx-000180",
+          "jx-000181",
+          "jx-000182",
+          "jx-000183",
+          "jx-000184",
+          "jx-000185",
+          "jx-000186",
+          "jx-000187",
+          "jx-000188",
+          "jx-000189",
+          "jx-000190",
+          "jx-000191",
+          "jx-000192",
+          "jx-000193",
+          "jx-000194",
+          "jx-000195",
+          "jx-000196",
+          "jx-000197",
+          "jx-000198",
+          "jx-000199",
+          "jx-000200",
+          "jx-000201",
+          "jx-000202",
+          "jx-000203",
+          "jx-000204",
+          "jx-000205",
+          "jx-000206",
+          "jx-000207",
+          "jx-000208",
+          "jx-000209",
+          "jx-000210",
+          "jx-000211",
+          "jx-000212",
+          "jx-000213",
+          "jx-000214",
+          "jx-000215",
+          "jx-000216",
+          "jx-000217",
+          "jx-000218",
+          "jx-000219",
+          "jx-000220",
+          "jx-000221",
+          "jx-000222",
+          "jx-000223",
+          "jx-000224",
+          "jx-000225",
+          "jx-000226",
+          "jx-000227",
+          "jx-000228",
+          "jx-000229",
+          "jx-000230",
+          "jx-000231",
+          "jx-000232",
+          "jx-000233",
+          "jx-000234",
+          "jx-000235",
+          "jx-000236",
+          "jx-000237",
+          "jx-000238",
+          "jx-000239",
+          "jx-000240",
+          "jx-000241",
+          "jx-000242",
+          "jx-000243",
+          "jx-000244",
+          "jx-000245",
+          "jx-000246",
+          "jx-000247",
+          "jx-000248",
+          "jx-000249",
+          "jx-000250",
+          "jx-000251",
+          "jx-000252",
+          "jx-000253",
+          "jx-000254",
+          "jx-000255",
+          "jx-000256",
+          "jx-000257",
+          "jx-000258",
+          "jx-000259",
+          "jx-000260",
+          "jx-000261",
+          "jx-000262",
+          "jx-000263",
+          "jx-000264",
+          "jx-000265",
+          "jx-000266",
+          "jx-000267",
+          "jx-000268",
+          "jx-000269",
+          "jx-000270",
+          "jx-000271",
+          "jx-000272",
+          "jx-000273",
+          "jx-000274",
+          "jx-000275",
+          "jx-000276",
+          "jx-000277",
+          "jx-000278",
+          "jx-000279",
+          "jx-000280",
+          "jx-000281",
+          "jx-000282",
+          "jx-000283",
+          "jx-000284",
+          "jx-000285",
+          "jx-000286",
+          "jx-000287",
+          "jx-000288",
+          "jx-000289",
+          "jx-000290",
+          "jx-000291",
+          "jx-000292",
+          "jx-000293",
+          "jx-000294",
+          "jx-000295",
+          "jx-000296",
+          "jx-000297",
+          "jx-000298",
+          "jx-000299",
+          "jx-000300",
+          "jx-000301",
+          "jx-000302",
+          "jx-000303",
+          "jx-000304",
+          "jx-000305",
+          "jx-000306",
+          "jx-000307",
+          "jx-000308",
+          "jx-000309",
+          "jx-000310",
+          "jx-000311",
+          "jx-000312",
+          "jx-000313",
+          "jx-000314",
+          "jx-000315",
+          "jx-000316",
+          "jx-000317",
+          "jx-000318",
+          "jx-000319",
+          "jx-000320",
+          "jx-000321",
+          "jx-000322",
+          "jx-000323",
+          "jx-000324",
+          "jx-000325",
+          "jx-000326",
+          "jx-000327",
+          "jx-000328",
+          "jx-000329",
+          "jx-000330",
+          "jx-000331",
+          "jx-000332",
+          "jx-000333",
+          "jx-000334"
+        ],
+        "source_event_id": "host-0005",
+        "resident_epoch": 2,
+        "matching_version": 5,
+        "world_version": 5
+      },
+      "version": 5
+    },
+    {
+      "actions": [
+        {
+          "actors": [
+            "a",
+            "b"
+          ],
+          "id": "action:jx-000336",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000336",
+          "type": "information_supplied"
+        },
+        {
+          "actors": [
+            "a",
+            "b"
+          ],
+          "id": "action:jx-000355",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b",
+          "source_event_id": "jx-000355",
+          "type": "proposal_formed"
+        },
+        {
+          "actors": [
+            "a",
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000365",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b+c",
+          "source_event_id": "jx-000365",
+          "type": "proposal_formed"
+        },
+        {
+          "actors": [
+            "a",
+            "b"
+          ],
+          "id": "action:jx-000480",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b",
+          "source_event_id": "jx-000480",
+          "type": "plan_drafted"
+        },
+        {
+          "actors": [
+            "a",
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000482",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b+c",
+          "source_event_id": "jx-000482",
+          "type": "plan_drafted"
+        },
+        {
+          "actors": [
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000484",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "proposal_id": "cfg:b+c",
+          "source_event_id": "jx-000484",
+          "type": "plan_removed"
+        },
+        {
+          "actors": [
+            "b",
+            "a"
+          ],
+          "id": "action:jx-000489",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000489",
+          "type": "information_supplied"
+        },
+        {
+          "actors": [
+            "a",
+            "b"
+          ],
+          "id": "action:jx-000500",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b",
+          "source_event_id": "jx-000500",
+          "type": "plan_ready"
+        },
+        {
+          "actors": [
+            "a",
+            "c"
+          ],
+          "id": "action:jx-000505",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000505",
+          "type": "information_supplied"
+        },
+        {
+          "actors": [
+            "c",
+            "a"
+          ],
+          "id": "action:jx-000526",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000526",
+          "type": "information_supplied"
+        },
+        {
+          "actors": [
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000541",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000541",
+          "type": "information_supplied"
+        },
+        {
+          "actors": [
+            "c",
+            "b"
+          ],
+          "id": "action:jx-000562",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000562",
+          "type": "information_supplied"
+        },
+        {
+          "actors": [
+            "a",
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000577",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b+c",
+          "source_event_id": "jx-000577",
+          "type": "plan_ready"
+        }
+      ],
+      "event_id": "host-0011",
+      "label": "补料完成",
+      "members": [
+        {
+          "id": "d",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "name": "苏禾",
+          "present": true,
+          "role": "菜园主"
+        },
+        {
+          "id": "e",
+          "location": {
+            "label": "社区餐厅",
+            "place_id": "kitchen",
+            "x": 19,
+            "z": 7
+          },
+          "name": "许青",
+          "present": true,
+          "role": "社区餐厅"
+        },
+        {
+          "id": "a",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "name": "林岚",
+          "present": true,
+          "role": "活动发起人"
+        },
+        {
+          "id": "b",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "name": "周远",
+          "present": true,
+          "role": "空间设计师"
+        },
+        {
+          "id": "c",
+          "location": {
+            "label": "配送点",
+            "place_id": "depot",
+            "x": 7,
+            "z": -7
+          },
+          "name": "顾言",
+          "present": true,
+          "role": "配送协调人"
+        }
+      ],
+      "objects": [
+        {
+          "id": "object:cfg:a+b",
+          "kind": "collaboration",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "proposal_id": "cfg:a+b",
+          "roles": {
+            "a": "受益方",
+            "b": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000500",
+          "status": "ready",
+          "summary": "林岚：需要need:design，筹办社区手作展，需要展台设计；提供offer:venue，提供社区活动场地；周远：需要need:delivery，展台和工具需要运输到场；提供offer:design，设计并搭建手作展台"
+        },
+        {
+          "id": "object:cfg:a+b+c",
+          "kind": "collaboration",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b",
+            "c"
+          ],
+          "proposal_id": "cfg:a+b+c",
+          "roles": {
+            "a": "终点",
+            "b": "中段1→a",
+            "c": "起点→b"
+          },
+          "shape": "chain",
+          "source_event_id": "jx-000577",
+          "status": "ready",
+          "summary": "林岚：需要need:design，筹办社区手作展，需要展台设计；提供offer:venue，提供社区活动场地；周远：需要need:delivery，展台和工具需要运输到场；提供offer:design，设计并搭建手作展台；顾言：需要need:other，希望参与社区活动；提供offer:delivery，运输展台和工具"
+        },
+        {
+          "id": "object:cfg:b+c",
+          "kind": "collaboration",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "b",
+            "c"
+          ],
+          "proposal_id": "cfg:b+c",
+          "roles": {
+            "b": "受益方",
+            "c": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000484",
+          "status": "matching",
+          "summary": "已形成合作构型，方案尚未发布"
+        },
+        {
+          "id": "object:cfg:d+e",
+          "kind": "collaboration",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "proposal_id": "cfg:d+e",
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单"
+        }
+      ],
+      "phase": "settled",
+      "proposals": [
+        {
+          "cell_version": 2,
+          "id": "cfg:a+b",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "roles": {
+            "a": "受益方",
+            "b": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000500",
+          "status": "ready",
+          "summary": "林岚：需要need:design，筹办社区手作展，需要展台设计；提供offer:venue，提供社区活动场地；周远：需要need:delivery，展台和工具需要运输到场；提供offer:design，设计并搭建手作展台",
+          "title": "林岚、周远的协作方案",
+          "version": 500
+        },
+        {
+          "cell_version": 2,
+          "id": "cfg:a+b+c",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b",
+            "c"
+          ],
+          "roles": {
+            "a": "终点",
+            "b": "中段1→a",
+            "c": "起点→b"
+          },
+          "shape": "chain",
+          "source_event_id": "jx-000577",
+          "status": "ready",
+          "summary": "林岚：需要need:design，筹办社区手作展，需要展台设计；提供offer:venue，提供社区活动场地；周远：需要need:delivery，展台和工具需要运输到场；提供offer:design，设计并搭建手作展台；顾言：需要need:other，希望参与社区活动；提供offer:delivery，运输展台和工具",
+          "title": "林岚、周远、顾言的协作方案",
+          "version": 577
+        },
+        {
+          "cell_version": 2,
+          "id": "cfg:b+c",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "b",
+            "c"
+          ],
+          "roles": {
+            "b": "受益方",
+            "c": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000484",
+          "status": "matching",
+          "summary": "已形成合作构型，方案尚未发布",
+          "title": "（pair）b、c",
+          "version": 484
+        },
+        {
+          "cell_version": 1,
+          "id": "cfg:d+e",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单",
+          "title": "苏禾、许青的协作方案",
+          "version": 48
+        }
+      ],
+      "time": 3,
+      "trace": {
+        "engine_event_ids": [
+          "jx-000335",
+          "jx-000336",
+          "jx-000337",
+          "jx-000338",
+          "jx-000339",
+          "jx-000340",
+          "jx-000341",
+          "jx-000342",
+          "jx-000343",
+          "jx-000344",
+          "jx-000345",
+          "jx-000346",
+          "jx-000347",
+          "jx-000348",
+          "jx-000349",
+          "jx-000350",
+          "jx-000351",
+          "jx-000352",
+          "jx-000353",
+          "jx-000354",
+          "jx-000355",
+          "jx-000356",
+          "jx-000357",
+          "jx-000358",
+          "jx-000359",
+          "jx-000360",
+          "jx-000361",
+          "jx-000362",
+          "jx-000363",
+          "jx-000364",
+          "jx-000365",
+          "jx-000366",
+          "jx-000367",
+          "jx-000368",
+          "jx-000369",
+          "jx-000370",
+          "jx-000371",
+          "jx-000372",
+          "jx-000373",
+          "jx-000374",
+          "jx-000375",
+          "jx-000376",
+          "jx-000377",
+          "jx-000378",
+          "jx-000379",
+          "jx-000380",
+          "jx-000381",
+          "jx-000382",
+          "jx-000383",
+          "jx-000384",
+          "jx-000385",
+          "jx-000386",
+          "jx-000387",
+          "jx-000388",
+          "jx-000389",
+          "jx-000390",
+          "jx-000391",
+          "jx-000392",
+          "jx-000393",
+          "jx-000394",
+          "jx-000395",
+          "jx-000396",
+          "jx-000397",
+          "jx-000398",
+          "jx-000399",
+          "jx-000400",
+          "jx-000401",
+          "jx-000402",
+          "jx-000403",
+          "jx-000404",
+          "jx-000405",
+          "jx-000406",
+          "jx-000407",
+          "jx-000408",
+          "jx-000409",
+          "jx-000410",
+          "jx-000411",
+          "jx-000412",
+          "jx-000413",
+          "jx-000414",
+          "jx-000415",
+          "jx-000416",
+          "jx-000417",
+          "jx-000418",
+          "jx-000419",
+          "jx-000420",
+          "jx-000421",
+          "jx-000422",
+          "jx-000423",
+          "jx-000424",
+          "jx-000425",
+          "jx-000426",
+          "jx-000427",
+          "jx-000428",
+          "jx-000429",
+          "jx-000430",
+          "jx-000431",
+          "jx-000432",
+          "jx-000433",
+          "jx-000434",
+          "jx-000435",
+          "jx-000436",
+          "jx-000437",
+          "jx-000438",
+          "jx-000439",
+          "jx-000440",
+          "jx-000441",
+          "jx-000442",
+          "jx-000443",
+          "jx-000444",
+          "jx-000445",
+          "jx-000446",
+          "jx-000447",
+          "jx-000448",
+          "jx-000449",
+          "jx-000450",
+          "jx-000451",
+          "jx-000452",
+          "jx-000453",
+          "jx-000454",
+          "jx-000455",
+          "jx-000456",
+          "jx-000457",
+          "jx-000458",
+          "jx-000459",
+          "jx-000460",
+          "jx-000461",
+          "jx-000462",
+          "jx-000463",
+          "jx-000464",
+          "jx-000465",
+          "jx-000466",
+          "jx-000467",
+          "jx-000468",
+          "jx-000469",
+          "jx-000470",
+          "jx-000471",
+          "jx-000472",
+          "jx-000473",
+          "jx-000474",
+          "jx-000475",
+          "jx-000476",
+          "jx-000477",
+          "jx-000478",
+          "jx-000479",
+          "jx-000480",
+          "jx-000481",
+          "jx-000482",
+          "jx-000483",
+          "jx-000484",
+          "jx-000485",
+          "jx-000486",
+          "jx-000487",
+          "jx-000488",
+          "jx-000489",
+          "jx-000490",
+          "jx-000491",
+          "jx-000492",
+          "jx-000493",
+          "jx-000494",
+          "jx-000495",
+          "jx-000496",
+          "jx-000497",
+          "jx-000498",
+          "jx-000499",
+          "jx-000500",
+          "jx-000501",
+          "jx-000502",
+          "jx-000503",
+          "jx-000504",
+          "jx-000505",
+          "jx-000506",
+          "jx-000507",
+          "jx-000508",
+          "jx-000509",
+          "jx-000510",
+          "jx-000511",
+          "jx-000512",
+          "jx-000513",
+          "jx-000514",
+          "jx-000515",
+          "jx-000516",
+          "jx-000517",
+          "jx-000518",
+          "jx-000519",
+          "jx-000520",
+          "jx-000521",
+          "jx-000522",
+          "jx-000523",
+          "jx-000524",
+          "jx-000525",
+          "jx-000526",
+          "jx-000527",
+          "jx-000528",
+          "jx-000529",
+          "jx-000530",
+          "jx-000531",
+          "jx-000532",
+          "jx-000533",
+          "jx-000534",
+          "jx-000535",
+          "jx-000536",
+          "jx-000537",
+          "jx-000538",
+          "jx-000539",
+          "jx-000540",
+          "jx-000541",
+          "jx-000542",
+          "jx-000543",
+          "jx-000544",
+          "jx-000545",
+          "jx-000546",
+          "jx-000547",
+          "jx-000548",
+          "jx-000549",
+          "jx-000550",
+          "jx-000551",
+          "jx-000552",
+          "jx-000553",
+          "jx-000554",
+          "jx-000555",
+          "jx-000556",
+          "jx-000557",
+          "jx-000558",
+          "jx-000559",
+          "jx-000560",
+          "jx-000561",
+          "jx-000562",
+          "jx-000563",
+          "jx-000564",
+          "jx-000565",
+          "jx-000566",
+          "jx-000567",
+          "jx-000568",
+          "jx-000569",
+          "jx-000570",
+          "jx-000571",
+          "jx-000572",
+          "jx-000573",
+          "jx-000574",
+          "jx-000575",
+          "jx-000576",
+          "jx-000577",
+          "jx-000578",
+          "jx-000579",
+          "jx-000580"
+        ],
+        "source_event_id": "host-0011",
+        "resident_epoch": 3,
+        "matching_version": 8,
+        "world_version": 8
+      },
+      "version": 8
+    },
+    {
+      "actions": [
+        {
+          "actors": [
+            "c"
+          ],
+          "id": "action:jx-000581",
+          "location": {
+            "label": "配送点",
+            "place_id": "depot",
+            "x": 7,
+            "z": -7
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000581",
+          "type": "member_update"
+        },
+        {
+          "actors": [
+            "a",
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000664",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b+c",
+          "source_event_id": "jx-000664",
+          "type": "proposal_blocked"
+        },
+        {
+          "actors": [
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000679",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "proposal_id": "cfg:b+c",
+          "source_event_id": "jx-000679",
+          "type": "proposal_blocked"
+        },
+        {
+          "actors": [
+            "a",
+            "b",
+            "c"
+          ],
+          "id": "action:jx-000698",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b+c",
+          "source_event_id": "jx-000698",
+          "type": "plan_removed"
+        }
+      ],
+      "event_id": "host-0012",
+      "label": "条件变化",
+      "members": [
+        {
+          "id": "d",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "name": "苏禾",
+          "present": true,
+          "role": "菜园主"
+        },
+        {
+          "id": "e",
+          "location": {
+            "label": "社区餐厅",
+            "place_id": "kitchen",
+            "x": 19,
+            "z": 7
+          },
+          "name": "许青",
+          "present": true,
+          "role": "社区餐厅"
+        },
+        {
+          "id": "a",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "name": "林岚",
+          "present": true,
+          "role": "活动发起人"
+        },
+        {
+          "id": "b",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "name": "周远",
+          "present": true,
+          "role": "空间设计师"
+        },
+        {
+          "id": "c",
+          "location": {
+            "label": "配送点",
+            "place_id": "depot",
+            "x": 7,
+            "z": -7
+          },
+          "name": "顾言",
+          "present": true,
+          "role": "配送协调人"
+        }
+      ],
+      "objects": [
+        {
+          "id": "object:cfg:a+b",
+          "kind": "collaboration",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "proposal_id": "cfg:a+b",
+          "roles": {
+            "a": "受益方",
+            "b": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000500",
+          "status": "ready",
+          "summary": "林岚：需要need:design，筹办社区手作展，需要展台设计；提供offer:venue，提供社区活动场地；周远：需要need:delivery，展台和工具需要运输到场；提供offer:design，设计并搭建手作展台"
+        },
+        {
+          "id": "object:cfg:d+e",
+          "kind": "collaboration",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "proposal_id": "cfg:d+e",
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单"
+        },
+        {
+          "id": "object:cfg:a+b+c",
+          "kind": "collaboration",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b",
+            "c"
+          ],
+          "proposal_id": "cfg:a+b+c",
+          "roles": {
+            "a": "终点",
+            "b": "中段1→a",
+            "c": "起点→b"
+          },
+          "shape": "chain",
+          "source_event_id": "jx-000664",
+          "status": "blocked",
+          "summary": "该构型已从撮合引擎撤回"
+        },
+        {
+          "id": "object:cfg:b+c",
+          "kind": "collaboration",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "b",
+            "c"
+          ],
+          "proposal_id": "cfg:b+c",
+          "roles": {
+            "b": "受益方",
+            "c": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000679",
+          "status": "blocked",
+          "summary": "该构型已从撮合引擎撤回"
+        }
+      ],
+      "phase": "settled",
+      "proposals": [
+        {
+          "cell_version": 2,
+          "id": "cfg:a+b",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "roles": {
+            "a": "受益方",
+            "b": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000500",
+          "status": "ready",
+          "summary": "林岚：需要need:design，筹办社区手作展，需要展台设计；提供offer:venue，提供社区活动场地；周远：需要need:delivery，展台和工具需要运输到场；提供offer:design，设计并搭建手作展台",
+          "title": "林岚、周远的协作方案",
+          "version": 500
+        },
+        {
+          "cell_version": 1,
+          "id": "cfg:d+e",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单",
+          "title": "苏禾、许青的协作方案",
+          "version": 48
+        },
+        {
+          "cell_version": 2,
+          "id": "cfg:a+b+c",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b",
+            "c"
+          ],
+          "roles": {
+            "a": "终点",
+            "b": "中段1→a",
+            "c": "起点→b"
+          },
+          "shape": "chain",
+          "source_event_id": "jx-000664",
+          "status": "blocked",
+          "summary": "该构型已从撮合引擎撤回",
+          "title": "（chain）a、b、c",
+          "version": 664
+        },
+        {
+          "cell_version": 2,
+          "id": "cfg:b+c",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "b",
+            "c"
+          ],
+          "roles": {
+            "b": "受益方",
+            "c": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000679",
+          "status": "blocked",
+          "summary": "该构型已从撮合引擎撤回",
+          "title": "（pair）b、c",
+          "version": 679
+        }
+      ],
+      "time": 4,
+      "trace": {
+        "engine_event_ids": [
+          "jx-000581",
+          "jx-000582",
+          "jx-000583",
+          "jx-000584",
+          "jx-000585",
+          "jx-000586",
+          "jx-000587",
+          "jx-000588",
+          "jx-000589",
+          "jx-000590",
+          "jx-000591",
+          "jx-000592",
+          "jx-000593",
+          "jx-000594",
+          "jx-000595",
+          "jx-000596",
+          "jx-000597",
+          "jx-000598",
+          "jx-000599",
+          "jx-000600",
+          "jx-000601",
+          "jx-000602",
+          "jx-000603",
+          "jx-000604",
+          "jx-000605",
+          "jx-000606",
+          "jx-000607",
+          "jx-000608",
+          "jx-000609",
+          "jx-000610",
+          "jx-000611",
+          "jx-000612",
+          "jx-000613",
+          "jx-000614",
+          "jx-000615",
+          "jx-000616",
+          "jx-000617",
+          "jx-000618",
+          "jx-000619",
+          "jx-000620",
+          "jx-000621",
+          "jx-000622",
+          "jx-000623",
+          "jx-000624",
+          "jx-000625",
+          "jx-000626",
+          "jx-000627",
+          "jx-000628",
+          "jx-000629",
+          "jx-000630",
+          "jx-000631",
+          "jx-000632",
+          "jx-000633",
+          "jx-000634",
+          "jx-000635",
+          "jx-000636",
+          "jx-000637",
+          "jx-000638",
+          "jx-000639",
+          "jx-000640",
+          "jx-000641",
+          "jx-000642",
+          "jx-000643",
+          "jx-000644",
+          "jx-000645",
+          "jx-000646",
+          "jx-000647",
+          "jx-000648",
+          "jx-000649",
+          "jx-000650",
+          "jx-000651",
+          "jx-000652",
+          "jx-000653",
+          "jx-000654",
+          "jx-000655",
+          "jx-000656",
+          "jx-000657",
+          "jx-000658",
+          "jx-000659",
+          "jx-000660",
+          "jx-000661",
+          "jx-000662",
+          "jx-000663",
+          "jx-000664",
+          "jx-000665",
+          "jx-000666",
+          "jx-000667",
+          "jx-000668",
+          "jx-000669",
+          "jx-000670",
+          "jx-000671",
+          "jx-000672",
+          "jx-000673",
+          "jx-000674",
+          "jx-000675",
+          "jx-000676",
+          "jx-000677",
+          "jx-000678",
+          "jx-000679",
+          "jx-000680",
+          "jx-000681",
+          "jx-000682",
+          "jx-000683",
+          "jx-000684",
+          "jx-000685",
+          "jx-000686",
+          "jx-000687",
+          "jx-000688",
+          "jx-000689",
+          "jx-000690",
+          "jx-000691",
+          "jx-000692",
+          "jx-000693",
+          "jx-000694",
+          "jx-000695",
+          "jx-000696",
+          "jx-000697",
+          "jx-000698",
+          "jx-000699",
+          "jx-000700",
+          "jx-000701",
+          "jx-000702",
+          "jx-000703",
+          "jx-000704",
+          "jx-000705",
+          "jx-000706",
+          "jx-000707",
+          "jx-000708",
+          "jx-000709",
+          "jx-000710",
+          "jx-000711",
+          "jx-000712"
+        ],
+        "source_event_id": "host-0012",
+        "resident_epoch": 4,
+        "matching_version": 11,
+        "world_version": 11
+      },
+      "version": 11
+    },
+    {
+      "actions": [
+        {
+          "actors": [
+            "a"
+          ],
+          "id": "action:jx-000713",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000713",
+          "type": "member_leave"
+        },
+        {
+          "actors": [
+            "a",
+            "b"
+          ],
+          "id": "action:jx-000734",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000734",
+          "type": "information_withdrawn"
+        },
+        {
+          "actors": [
+            "a",
+            "c"
+          ],
+          "id": "action:jx-000735",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000735",
+          "type": "information_withdrawn"
+        },
+        {
+          "actors": [
+            "b",
+            "a"
+          ],
+          "id": "action:jx-000736",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000736",
+          "type": "information_withdrawn"
+        },
+        {
+          "actors": [
+            "c",
+            "a"
+          ],
+          "id": "action:jx-000737",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "",
+          "source_event_id": "jx-000737",
+          "type": "information_withdrawn"
+        },
+        {
+          "actors": [
+            "a",
+            "b"
+          ],
+          "id": "action:jx-000775",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b",
+          "source_event_id": "jx-000775",
+          "type": "proposal_withdrawn"
+        },
+        {
+          "actors": [
+            "a",
+            "b"
+          ],
+          "id": "action:jx-000777",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "proposal_id": "cfg:a+b",
+          "source_event_id": "jx-000777",
+          "type": "plan_removed"
+        }
+      ],
+      "event_id": "host-0013",
+      "label": "成员退出",
+      "members": [
+        {
+          "id": "d",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "name": "苏禾",
+          "present": true,
+          "role": "菜园主"
+        },
+        {
+          "id": "e",
+          "location": {
+            "label": "社区餐厅",
+            "place_id": "kitchen",
+            "x": 19,
+            "z": 7
+          },
+          "name": "许青",
+          "present": true,
+          "role": "社区餐厅"
+        },
+        {
+          "id": "a",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "name": "林岚",
+          "present": false,
+          "role": "活动发起人"
+        },
+        {
+          "id": "b",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "name": "周远",
+          "present": true,
+          "role": "空间设计师"
+        },
+        {
+          "id": "c",
+          "location": {
+            "label": "配送点",
+            "place_id": "depot",
+            "x": 7,
+            "z": -7
+          },
+          "name": "顾言",
+          "present": true,
+          "role": "配送协调人"
+        }
+      ],
+      "objects": [
+        {
+          "id": "object:cfg:d+e",
+          "kind": "collaboration",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "proposal_id": "cfg:d+e",
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单"
+        },
+        {
+          "id": "object:cfg:a+b+c",
+          "kind": "collaboration",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b",
+            "c"
+          ],
+          "proposal_id": "cfg:a+b+c",
+          "roles": {
+            "a": "终点",
+            "b": "中段1→a",
+            "c": "起点→b"
+          },
+          "shape": "chain",
+          "source_event_id": "jx-000664",
+          "status": "blocked",
+          "summary": "该构型已从撮合引擎撤回"
+        },
+        {
+          "id": "object:cfg:b+c",
+          "kind": "collaboration",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "b",
+            "c"
+          ],
+          "proposal_id": "cfg:b+c",
+          "roles": {
+            "b": "受益方",
+            "c": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000679",
+          "status": "blocked",
+          "summary": "该构型已从撮合引擎撤回"
+        },
+        {
+          "id": "object:cfg:a+b",
+          "kind": "collaboration",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "proposal_id": "cfg:a+b",
+          "roles": {
+            "a": "受益方",
+            "b": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000775",
+          "status": "withdrawn",
+          "summary": "该构型已从撮合引擎撤回"
+        }
+      ],
+      "phase": "settled",
+      "proposals": [
+        {
+          "cell_version": 1,
+          "id": "cfg:d+e",
+          "location": {
+            "label": "菜园",
+            "place_id": "farm",
+            "x": 10,
+            "z": 12
+          },
+          "members": [
+            "d",
+            "e"
+          ],
+          "roles": {
+            "d": "互补",
+            "e": "互补"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000048",
+          "status": "draft",
+          "summary": "苏禾：需要need:orders，寻找餐厅的稳定采购；提供offer:vegetables，提供当季蔬菜；许青：需要need:vegetables，餐厅需要稳定蔬菜供应；提供offer:orders，提供定期采购订单",
+          "title": "苏禾、许青的协作方案",
+          "version": 48
+        },
+        {
+          "cell_version": 2,
+          "id": "cfg:a+b+c",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b",
+            "c"
+          ],
+          "roles": {
+            "a": "终点",
+            "b": "中段1→a",
+            "c": "起点→b"
+          },
+          "shape": "chain",
+          "source_event_id": "jx-000664",
+          "status": "blocked",
+          "summary": "该构型已从撮合引擎撤回",
+          "title": "（chain）a、b、c",
+          "version": 664
+        },
+        {
+          "cell_version": 2,
+          "id": "cfg:b+c",
+          "location": {
+            "label": "空间设计工作室",
+            "place_id": "studio",
+            "x": -4,
+            "z": 2
+          },
+          "members": [
+            "b",
+            "c"
+          ],
+          "roles": {
+            "b": "受益方",
+            "c": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000679",
+          "status": "blocked",
+          "summary": "该构型已从撮合引擎撤回",
+          "title": "（pair）b、c",
+          "version": 679
+        },
+        {
+          "cell_version": 2,
+          "id": "cfg:a+b",
+          "location": {
+            "label": "社区活动场",
+            "place_id": "venue",
+            "x": -13,
+            "z": -5
+          },
+          "members": [
+            "a",
+            "b"
+          ],
+          "roles": {
+            "a": "受益方",
+            "b": "提供方"
+          },
+          "shape": "pair",
+          "source_event_id": "jx-000775",
+          "status": "withdrawn",
+          "summary": "该构型已从撮合引擎撤回",
+          "title": "（pair）a、b",
+          "version": 775
+        }
+      ],
+      "time": 5,
+      "trace": {
+        "engine_event_ids": [
+          "jx-000713",
+          "jx-000714",
+          "jx-000715",
+          "jx-000716",
+          "jx-000717",
+          "jx-000718",
+          "jx-000719",
+          "jx-000720",
+          "jx-000721",
+          "jx-000722",
+          "jx-000723",
+          "jx-000724",
+          "jx-000725",
+          "jx-000726",
+          "jx-000727",
+          "jx-000728",
+          "jx-000729",
+          "jx-000730",
+          "jx-000731",
+          "jx-000732",
+          "jx-000733",
+          "jx-000734",
+          "jx-000735",
+          "jx-000736",
+          "jx-000737",
+          "jx-000738",
+          "jx-000739",
+          "jx-000740",
+          "jx-000741",
+          "jx-000742",
+          "jx-000743",
+          "jx-000744",
+          "jx-000745",
+          "jx-000746",
+          "jx-000747",
+          "jx-000748",
+          "jx-000749",
+          "jx-000750",
+          "jx-000751",
+          "jx-000752",
+          "jx-000753",
+          "jx-000754",
+          "jx-000755",
+          "jx-000756",
+          "jx-000757",
+          "jx-000758",
+          "jx-000759",
+          "jx-000760",
+          "jx-000761",
+          "jx-000762",
+          "jx-000763",
+          "jx-000764",
+          "jx-000765",
+          "jx-000766",
+          "jx-000767",
+          "jx-000768",
+          "jx-000769",
+          "jx-000770",
+          "jx-000771",
+          "jx-000772",
+          "jx-000773",
+          "jx-000774",
+          "jx-000775",
+          "jx-000776",
+          "jx-000777",
+          "jx-000778",
+          "jx-000779",
+          "jx-000780",
+          "jx-000781",
+          "jx-000782",
+          "jx-000783",
+          "jx-000784",
+          "jx-000785",
+          "jx-000786",
+          "jx-000787",
+          "jx-000788",
+          "jx-000789",
+          "jx-000790",
+          "jx-000791",
+          "jx-000792",
+          "jx-000793"
+        ],
+        "source_event_id": "host-0013",
+        "resident_epoch": 5,
+        "matching_version": 16,
+        "world_version": 16
+      },
+      "version": 16
+    }
+  ],
+  "provenance": {
+    "engine": "app/net.jpx / J++x",
+    "resident": "Rust J++",
+    "judgment": "离线固定规则读数",
+    "generation": "离线固定生成器",
+    "participants": "合成角色；real=true 仅用于由宿主提供披露回复",
+    "network_flags": {
+      "no_cascade": true
+    },
+    "coordinates": "合成场景坐标；不是地理坐标"
+  }
+}
