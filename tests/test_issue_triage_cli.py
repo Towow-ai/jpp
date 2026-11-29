@@ -137,6 +137,32 @@ class IssueTriageCommandTest(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertFalse(out.exists())
 
+    def test_missing_body_keeps_title_result_without_claiming_a_body_read(self):
+        input_path = self.dir / 'missing.json'
+        input_path.write_text(json.dumps({'issues': [{'id': 'missing', 'title': 'Only a title'}]}))
+        out = self.dir / 'missing-run'
+        proc = subprocess.run([sys.executable, str(COMMAND), '--input', str(input_path),
+                               '--out', str(out), '--jpp', str(self.jpp)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        row = json.loads((out / 'result.json').read_text())['issues'][0]
+        self.assertEqual(row['category'], 'bug report')
+        self.assertFalse(row['body_available'])
+        self.assertFalse(row['body_used'])
+        self.assertFalse(row['rejudged'])
+
+    def test_empty_body_keeps_title_result_without_claiming_a_body_read(self):
+        input_path = self.dir / 'empty.json'
+        input_path.write_text(json.dumps({'issues': [{'id': 'empty', 'title': 'Only a title', 'body': '  '}]}))
+        out = self.dir / 'empty-run'
+        proc = subprocess.run([sys.executable, str(COMMAND), '--input', str(input_path),
+                               '--out', str(out), '--jpp', str(self.jpp)], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        row = json.loads((out / 'result.json').read_text())['issues'][0]
+        self.assertEqual(row['category'], 'bug report')
+        self.assertFalse(row['body_available'])
+        self.assertFalse(row['body_used'])
+        self.assertFalse(row['rejudged'])
+
 
 if __name__ == '__main__':
     unittest.main()
