@@ -115,7 +115,7 @@ def main():
         sdk = Path("/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk")
         if sdk.is_dir() and not env.get("SDKROOT"):
             env["SDKROOT"] = str(sdk)
-        env.setdefault("CARGO_TARGET_DIR", str(repo / PATH_IN_REPO / "target"))
+        env["CARGO_TARGET_DIR"] = str(temp / "target")
         for name in ARM_NAMES:
             env.update(JPP_DERIVE_ROOT=str(arms[name]), JPP_DERIVE_RESULTS=str(out), JPP_DERIVE_ARM=name)
             print(f"Running {name}", flush=True)

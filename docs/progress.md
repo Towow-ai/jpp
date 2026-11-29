@@ -12,6 +12,10 @@ We compared the old library, the field-only change, the labels-only change and b
 
 用预先标好正反各 6 条的合成样本比较旧版、仅改字段、仅改标签、两项全改。每组实际调用 JEV 12 次，均为 **12 对、0 错、0 未决**，四组没有答案翻转，各自的账本重放一致。这项对照固定了生成器和内部路由，只检验固定题目下的最终判断，未测出题质量提升。完整检出仓库并配置 JEV 后，可用上述命令复跑。
 
+A separate post-hoc check gave a real generator the exact old and new prompts captured from J++. On this one pair, the old material description named `description` and `id`. The new one also named the later fields `mitigation_detail` and `owner`. Both generated predicates still asked whether a specific mitigation had been proposed. This was a direct prompt comparison outside the CLI.
+
+事后还将从 J++ 取出的新旧提示分别交给真实生成器。旧版返回的材料描述只列了 `description`、`id`，新版还列出了后出现的 `mitigation_detail`、`owner`。两边生成的谓词都在判断是否提出具体处理措施。这是独立会话中的一对提示对照。
+
 ## 2026-11-29 · Incremental directory cache / 全量缓存目录按变化更新
 
 `jpp run ... --cache DIR` now indexes ledgers in a private SQLite file. On each run it checks source contents and decodes only the files that changed. Removing the winning source exposes the next eligible record in the original directory order. The input directory stays read-only.
@@ -21,6 +25,10 @@ On macOS, a 25-message run against the original 311-file directory (492,019,066 
 原命令 `jpp run ... --cache DIR` 会为账本目录建立私有 SQLite 索引。每次核对源文件内容，只重新解析有变化的文件。命中来源被删后，按原有顺序取下一条可用记录。源目录只读。
 
 在 macOS 上，用 311 个文件的原目录（492,019,066 字节）处理同一批 25 封邮件，新版首次建索引峰值 **167.2 MB**，再次运行 **81.0 MB**。旧版读取相同内容的冻结副本，分别为 **3,860.3 MB** 和 **3,785.7 MB**。25 封的结果、4,758 条判断的原始答案和来源均一致，新版两次外部调用均为零。磁盘索引占 582.2 MB。以上 MB 均按十进制计。文件增删、顺序与并发读快照另有合成回归测试。
+
+An independent run on the frozen directory measured 164.9 MB cold and 99.3 MB warm. Applying the inbox's existing row conversion to each version produced identical fields for all 25 messages, excluding the timestamp recorded at judgment time.
+
+另一轮读取冻结目录，新版首次、再次分别为 164.9 MB 和 99.3 MB。用收件台现行规则将两版结果转换成财务记录后，除去每次运行产生的判断时间，25 行其余字段逐项一致。
 
 ## 2026-10-05 (morning): Towow network — the composition cascade gets a budget; 10,000-person joins drop from $0.74 to $0.13 / 通爻网：组合级联有了预算，1 万人时每次接入由 $0.74 降到 $0.13
 
