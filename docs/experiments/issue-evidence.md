@@ -13,3 +13,7 @@ Run A (title), C (title with body supplied as context), B (title with the defaul
 The sole primary test compares correctness of B against A on paired issues. Report correct out of 800, both discordant counts and the two-sided exact McNemar test. Evidence of improvement requires a positive difference and p < 0.05 with at least 760 valid pairs. Failures remain in the overall denominator and are excluded from the paired test. Report C and D separately. Archive private per-item outputs for audit. The experiment tests this frozen program and issue sample.
 
 唯一主检验是默认自动组相对标题组的配对正确率变化。列出全体 800 条的结果、两方向翻转数和精确 McNemar 双侧检验。有效配对至少 760 条，且差值为正、p < 0.05，才记有统计支持。技术失败留在整体分母中，另从配对检验中剔除。直接给正文与作者策略分别报告。
+
+**Before the live runs / 真机前补记**  
+The issue body is both original material and context for its title. B may fetch the same body once for either request. A request for an external reference has no source in this experiment. Count each kind separately.  
+工单正文同时是原始材料和标题的语境，默认组请求这两类信息均可读取同一正文一次。要求外部参照时无对应来源。三种请求分别计数。
