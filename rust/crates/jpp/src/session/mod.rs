@@ -424,7 +424,28 @@ impl<'a> Session<'a> {
         ledger.set_trace(段);
         // S 库的宿主侧（步 26，A-11：注册点 `jpp_lib::s_library`，主会话裁定 2026-09-29 第十四条）：
         // 运行期诊断闸门，只提示不改走向（B47；批 9 裁定 :42、:136）
-        let s库 = jpp_lib::s_library_with(program, self.marks.clone());
+        // 读数与出口都受模型、画像、校准和渲染影响；不能拿旧条件下的出口充当本次结果。
+        // 对没有判断实例的宿主保守地停用新版标记复用，不凭其他效应的模型猜测。
+        use jpp_effects::views::CalibView;
+        let 标记上下文 = if self.marks.is_some() {
+            jpp_effects::find(|s| s.produces_reading)
+                .and_then(|e| self.ports.instance_of(e))
+                .filter(|i| !i.model.is_empty())
+                .and_then(|i| {
+                    // 画像可由宿主在内存里修改；仅取加载文件的 hash 会漏掉这些变化。
+                    let profile = serde_json::to_value(self.calib.profile()).ok()?;
+                    Some(serde_json::json!({
+                        "model_id": i.model,
+                        "calib_hash": self.calib.hash(),
+                        "profile_hash": jpp_ir::key::hash_of(&["mark-profile-v1", &jpp_ir::key::canon(&profile)]),
+                        "render_version": jpp_ledger::RENDER_VERSION,
+                        "handler_version": jpp_runtime::HANDLER_VERSION,
+                    }))
+                })
+        } else {
+            None
+        };
+        let s库 = jpp_lib::s_library_with_mark_context(program, self.marks.clone(), 标记上下文);
         let mut it = match self.fits {
             Some(f) => Interp::with_fits(self.ports, ledger, self.calib, self.actions, f, budget),
             None => Interp::new(self.ports, ledger, self.calib, self.actions, budget),

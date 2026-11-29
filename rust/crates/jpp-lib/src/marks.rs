@@ -1,7 +1,7 @@
 //! 料库标记的宿主侧（步 29，B20 第 1 种；主控:B0460）：`.jpp` 经两个宿主变换读、写材料上的标记。
 //!
-//! **标记**是「某份材料在某道字面前提题上的答案」：键 = （材料哈希 `Mat.hash`，前提题哈希），与目的无关，
-//! 所以别的目的的程序问到同一道字面前提题时读得到。内容有出口（`act`、`ignore`、`unsure:<原因>`）、
+//! **标记**是「某份材料在某种判断及切分条件下的答案」，与目的无关。作用域包含完整题、材料来源、
+//! 模型、画像、校准库、渲染版本及切法；旧格式缺身份，不能被新选料路径复用。内容有出口（`act`、`ignore`、`unsure:<原因>`）、
 //! 来源出口键（产生这个答案的判断的账本键）、前提题字面、第一次写它的目的。
 //!
 //! **临时口子**：料库的最终形态等骨架裁定；这里只定义 [`MarkStore`] 这一个窄接口，具体存储由宿主给
@@ -22,13 +22,16 @@
 //! 缓存边界（Z0206 已处理，Z0222 改按位）：两个变换注册时带 `reads_external_state`，`jpp::store::CacheIndex` 建索引时
 //! 按这一位跳过它们的条目，标记读写不跨运行缓存；本运行内的复用与账本重放不经索引，照旧（`crates/jpp/tests/mat_marks_cache_boundary.rs`）。
 
-use std::rc::Rc;
+use std::{
+    collections::{HashMap, hash_map::Entry},
+    rc::Rc,
+};
 
 use jpp_effects::{HostTaint, HostTransform};
 use jpp_ir::key::hash_of;
 use serde_json::{Value as Json, json};
 
-/// 前提题的哈希：只看字面，不看校准标签与线（同一道字面题不论被哪个目的、哪条线问，标记都通用）。
+/// 旧格式前提题的哈希，仅供旧接口与历史记录使用；不足以证明出口可复用。
 pub fn premise_hash(premise: &str) -> String {
     hash_of(&["premise", premise])
 }
@@ -40,7 +43,7 @@ pub struct Mark {
     pub mat: String,
     /// 前提题字面
     pub premise: String,
-    /// 前提题哈希（[`premise_hash`]）
+    /// 旧版前提哈希或带作用域的新版哈希。
     pub q: String,
     /// `act` | `ignore` | `unsure:<原因>`
     pub exit: String,
@@ -54,6 +57,8 @@ pub struct Mark {
     pub purpose: String,
     /// 命中数（为 B0463 按最近被命中的运行数淘汰预留；本批只写 0）
     pub hits: u64,
+    /// 新格式的可核对作用域；旧标记没有，不能用作新格式的已决结果。
+    pub scope: Option<Json>,
 }
 
 impl Mark {
@@ -62,11 +67,15 @@ impl Mark {
         self.exit == "act" || self.exit == "ignore"
     }
     pub fn to_json(&self) -> Json {
-        json!({
-            "v": 1, "mat": self.mat, "premise": self.premise, "q": self.q, "exit": self.exit,
+        let mut j = json!({
+            "v": if self.scope.is_some() { 2 } else { 1 }, "mat": self.mat, "premise": self.premise, "q": self.q, "exit": self.exit,
             "p": self.p, "source_key": self.source_key,
             "first_purpose": self.first_purpose, "purpose": self.purpose, "hits": self.hits,
-        })
+        });
+        if let Some(scope) = &self.scope {
+            j["scope"] = scope.clone();
+        }
+        j
     }
     pub fn from_json(j: &Json) -> Result<Mark, String> {
         let s = |k: &str| -> Result<String, String> {
@@ -85,13 +94,14 @@ impl Mark {
             first_purpose: s("first_purpose")?,
             purpose: s("purpose")?,
             hits: j.get("hits").and_then(Json::as_u64).unwrap_or(0),
+            scope: j.get("scope").filter(|s| s.is_object()).cloned(),
         })
     }
 }
 
 /// 标记存储：宿主给的窄接口（`&self`，实现自己管内部可变）。
 pub trait MarkStore {
-    /// 材料 `mat` 在前提题 `q`（[`premise_hash`]）上的标记
+    /// 材料 `mat` 在前提题及判断作用域 `q` 上的标记。
     fn read(&self, mat: &str, q: &str) -> Option<Mark>;
     /// 写一条标记（同键覆盖，`first_purpose` 沿用旧的）
     fn write(&self, mark: Mark) -> Result<(), String>;
@@ -103,8 +113,61 @@ fn text_field<'a>(j: &'a Json, k: &str) -> Result<&'a str, String> {
         .ok_or_else(|| format!("缺文字字段 {k}"))
 }
 
+/// 缺上下文或完整身份时拒绝匹配；旧调用（没有 identity）保留原接口但与新键隔离。
+fn mark_key(
+    premise: &str,
+    r: &Json,
+    material_identity: Option<&str>,
+    context: Option<&Json>,
+) -> Option<(String, Option<Json>)> {
+    let Some(identity) = r.get("identity") else {
+        return Some((premise_hash(premise), None));
+    };
+    let q = identity.as_object()?;
+    q.get("question")?.as_str()?;
+    q.get("question_hash")?.as_str()?;
+    q.get("calib")?.as_str()?;
+    q.get("form")?;
+    q.get("line")?;
+    let scope = json!({"version": 2, "context": context?, "identity": identity,
+                       "material_identity": material_identity?});
+    let h = hash_of(&["scoped-premise-v2", premise, &jpp_ir::key::canon(&scope)]);
+    Some((h, Some(scope)))
+}
+
+/// 一次索引整批；同内容哈希出现多次时来源可能不同，不把任何一条视为可复用。
+fn index_mats(mats: &[Json]) -> Result<HashMap<&str, Option<&str>>, String> {
+    let mut index = HashMap::with_capacity(mats.len());
+    for m in mats {
+        let (hash, identity) = if let Some(hash) = m.as_str() {
+            (hash, None)
+        } else {
+            (
+                text_field(m, "hash")?,
+                m.get("identity").and_then(Json::as_str),
+            )
+        };
+        match index.entry(hash) {
+            Entry::Vacant(e) => {
+                e.insert(identity);
+            }
+            Entry::Occupied(mut e) => {
+                e.insert(None);
+            }
+        }
+    }
+    Ok(index)
+}
+
 /// 宿主变换 `mat_marks`（读）。
 pub fn mat_marks_transform(store: Option<Rc<dyn MarkStore>>) -> HostTransform {
+    mat_marks_transform_with_context(store, None)
+}
+
+pub(crate) fn mat_marks_transform_with_context(
+    store: Option<Rc<dyn MarkStore>>,
+    context: Option<Json>,
+) -> HostTransform {
     HostTransform {
         name: "mat_marks".into(),
         version: "1".into(),
@@ -116,15 +179,27 @@ pub fn mat_marks_transform(store: Option<Rc<dyn MarkStore>>) -> HostTransform {
                 return Err(format!("要一份记录，收到 {} 份", ins.len()));
             };
             let premise = text_field(r, "premise")?;
-            let q = premise_hash(premise);
             let mats = r
                 .get("mats")
                 .and_then(Json::as_array)
                 .ok_or("缺 mats（材料哈希列表）")?;
+            let index = if r.get("identity").is_some() { Some(index_mats(mats)?) } else { None };
             let mut out = vec![];
             for m in mats {
-                let h = m.as_str().ok_or("mats 里要是文字（材料哈希）")?;
-                out.push(match store.as_ref().and_then(|s| s.read(h, &q)) {
+                let h = if let Some(h) = m.as_str() {
+                    h
+                } else {
+                    text_field(m, "hash")?
+                };
+                let material_identity = index.as_ref().and_then(|i| i.get(h).copied().flatten());
+                let key = mark_key(premise, r, material_identity, context.as_ref());
+                let found = key.and_then(|(q, scope)| {
+                    store.as_ref().and_then(|s| s.read(h, &q)).filter(|k| {
+                        k.mat == h && k.premise == premise && k.q == q
+                            && k.scope == scope && !k.source_key.is_empty()
+                    })
+                });
+                out.push(match found {
                     Some(k) => json!({"hash": h, "found": true, "exit": k.exit, "p": k.p,
                                        "source_key": k.source_key, "purpose": k.first_purpose}),
                     None => json!({"hash": h, "found": false}),
@@ -137,6 +212,13 @@ pub fn mat_marks_transform(store: Option<Rc<dyn MarkStore>>) -> HostTransform {
 
 /// 宿主变换 `mat_mark`（写）。
 pub fn mat_mark_transform(store: Option<Rc<dyn MarkStore>>) -> HostTransform {
+    mat_mark_transform_with_context(store, None)
+}
+
+pub(crate) fn mat_mark_transform_with_context(
+    store: Option<Rc<dyn MarkStore>>,
+    context: Option<Json>,
+) -> HostTransform {
     HostTransform {
         name: "mat_mark".into(),
         version: "1".into(),
@@ -157,22 +239,32 @@ pub fn mat_mark_transform(store: Option<Rc<dyn MarkStore>>) -> HostTransform {
                 // 宿主没装料库：不写，照实说明（`select.jpp` 据此退化为每层照发）
                 return Ok(json!({"written": 0, "stored": false}));
             };
+            let index = if r.get("identity").is_some() {
+                Some(index_mats(r.get("mats").and_then(Json::as_array).ok_or("缺 mats（材料身份列表）")?)?)
+            } else { None };
             let mut n = 0;
             for m in marks {
+                let mat = text_field(m, "mat")?;
+                let material_identity = index.as_ref().and_then(|i| i.get(mat).copied().flatten());
+                let Some((q, scope)) = mark_key(premise, r,
+                    material_identity, context.as_ref()) else {
+                    continue;
+                };
                 store.write(Mark {
-                    mat: text_field(m, "mat")?.into(),
+                    mat: mat.into(),
                     premise: premise.into(),
-                    q: premise_hash(premise),
+                    q,
                     exit: text_field(m, "exit")?.into(),
                     p: m.get("p").and_then(Json::as_f64),
                     source_key: text_field(m, "source_key")?.into(),
                     first_purpose: purpose.into(),
                     purpose: purpose.into(),
                     hits: 0,
+                    scope,
                 })?;
                 n += 1;
             }
-            Ok(json!({"written": n, "stored": true}))
+            Ok(json!({"written": n, "stored": n > 0}))
         }),
     }
 }

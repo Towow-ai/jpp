@@ -50,9 +50,19 @@ pub fn s_library(program: &Program) -> SLibrary {
 /// [`s_library`]，另可挂料库标记存储（步 29，B20 第 1 种）：`mat_marks`、`mat_mark` 两个变换
 /// （`lib/skeletons/select.jpp` 用）一直注册，给了存储才真读真写，不给则读为空、写为空操作（返回 `stored: false`）。
 pub fn s_library_with(program: &Program, marks: Option<Rc<dyn MarkStore>>) -> SLibrary {
+    s_library_with_mark_context(program, marks, None)
+}
+
+/// 会话提供实际模型、画像和校准身份，供选料标记判断是否可复用。
+/// 没有身份时新格式的选料标记不读不写，旧接口仍能读取旧格式。
+pub fn s_library_with_mark_context(
+    program: &Program,
+    marks: Option<Rc<dyn MarkStore>>,
+    context: Option<Json>,
+) -> SLibrary {
     SLibrary {
         gate: RuntimeGate::new(program),
-        transforms: standard_transforms(marks),
+        transforms: standard_transforms_with_context(marks, context),
     }
 }
 
@@ -60,10 +70,20 @@ pub fn s_library_with(program: &Program, marks: Option<Rc<dyn MarkStore>>) -> SL
 /// `reads_external_state` 在各自的构造函数里定；这一位只取决于变换本身，与有没有挂存储无关，
 /// 所以只想查语义位的一方（`jpp::store::CacheIndex::build`）传 `None` 即可。
 pub fn standard_transforms(marks: Option<Rc<dyn MarkStore>>) -> TransformTable {
+    standard_transforms_with_context(marks, None)
+}
+
+fn standard_transforms_with_context(
+    marks: Option<Rc<dyn MarkStore>>,
+    context: Option<Json>,
+) -> TransformTable {
     let mut transforms = TransformTable::new();
     transforms.register(diagnose_transform());
-    transforms.register(mat_marks_transform(marks.clone()));
-    transforms.register(mat_mark_transform(marks));
+    transforms.register(marks::mat_marks_transform_with_context(
+        marks.clone(),
+        context.clone(),
+    ));
+    transforms.register(marks::mat_mark_transform_with_context(marks, context));
     transforms
 }
 

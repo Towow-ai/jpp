@@ -137,7 +137,14 @@ impl MarkStore for FileMatStore {
 
     fn write(&self, mut mark: Mark) -> Result<(), String> {
         self.ensure_meta().map_err(|e| e.to_string())?;
-        if let Some(old) = self.read(&mark.mat, &mark.q) {
+        // 只有同一完整身份、来源有效的旧记录才有可继承的首次目的；
+        // 不完整或损坏的旧记录虽占着同一键，却不能给新判断补造出处。
+        if let Some(old) = self.read(&mark.mat, &mark.q).filter(|old| {
+            old.mat == mark.mat
+                && old.premise == mark.premise
+                && old.scope == mark.scope
+                && !old.source_key.is_empty()
+        }) {
             mark.first_purpose = old.first_purpose.clone();
             mark.hits = old.hits;
             if old == mark {

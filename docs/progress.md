@@ -2,6 +2,12 @@
 
 Updated: 2026-11-29.
 
+## 2026-11-29 · Reusing material after a policy change / 判断门槛变化后再用旧料库
+
+On a fixed reading of 0.75, `select_material` selected the item with a high threshold of 0.60. Repeating the run with the same library and threshold reused the decision with zero judgments. Raising the threshold to 0.90 put the item in `unsure` with either the warmed library or an empty library. Both stricter runs made one judgment in this CLI comparison, which did not supply a separate reading cache.
+
+将读数固定为 0.75，采用 0.60 的高门槛时，材料被选入。同一料库、同一门槛再跑一次，直接复用，新增判断为零。把高门槛提高到 0.90 后，带旧料库和用空料库运行都返回未决。这次命令行对照没有另配读数缓存，两次严格门槛的运行各做了一次判断。[实验条件 / Experiment conditions](experiments/material-policy.md)
+
 ## 2026-11-29 · Resident programs in Rust / Rust 常驻程序
 
 Two `.jpp` programs can share intermediate results in one running process. In the example, `alpha` publishes a preliminary judgment with `progress`. Before `alpha` returns, `beta` reads that publication with `peek`. When the final value arrives, `beta` updates. Changing an unrelated source only reruns the branch that read it. On stdin, a new event can interrupt at a `progress` call. Withdrawing an input prevents an older attempt from publishing its result.

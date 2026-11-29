@@ -43,7 +43,7 @@ impl Tri {
 }
 
 /// 画像字段（`20` §3.9）：已测给值与来源（画像里的路径或实验），未测为 `None`。
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Field<T> {
     pub value: Option<T>,
     pub tested_by: Option<String>,
@@ -94,7 +94,7 @@ impl Field<bool> {
 }
 
 /// 窗口（H6，`window.text_slots.*`、`window.json_slots.*`）
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Window {
     /// 对象槽内**单段**材料的可用窗口（`window.text_slots.claim_bearing_ctx.usable_lower`）
     pub text: usize,
@@ -104,7 +104,7 @@ pub struct Window {
 
 /// 产出读数的效应才有的类假设 H1–H8（`12` §1.2、B37、B39）与 B12 候选字段。
 /// 结构较复杂的测量节（`k_limit`、`calibration`、`position_bias`）以原始 JSON 记为已测，由读它的 pass 解析。
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct ClassAssumptions {
     pub text_only: Field<bool>,
     pub modalities_accepted: Field<Vec<String>>,
@@ -132,7 +132,7 @@ pub struct ClassAssumptions {
 }
 
 /// 一次判断调用的 input token 回归（画像 `cost.regression`）：token ≈ 截距 + 状态系数 × 状态字符 + 题系数 × 题字符。
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct TokenRegression {
     pub intercept_tokens: f64,
     pub state_char_coef: f64,
@@ -140,7 +140,7 @@ pub struct TokenRegression {
 }
 
 /// 一个效应实例的画像分表（`20` §3.9 `EffectProfile`）：调度与预算输入；读数效应另带类假设。
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct EffectProfile {
     /// 每个 input token 的价格（美元；`cost.price_usd_per_input_token`，B73）
     pub cost: Field<f64>,
@@ -161,7 +161,7 @@ pub struct EffectProfile {
 }
 
 /// 动作的声明输出形状（B51-R2 候选字段）：基数上界、单项尺寸上界、已由确定性代码定案的子判断。
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct MatShape {
     pub items: ShapeItems,
     /// 单项尺寸上界（字符数，按规范 JSON 文本计）
@@ -170,7 +170,7 @@ pub struct MatShape {
     pub settled: Vec<String>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum ShapeItems {
     One,
     AtMost(usize),
@@ -178,7 +178,7 @@ pub enum ShapeItems {
 }
 
 /// 动作画像（`20` §3.9 `ActionProfile`）
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct ActionProfile {
     pub cost: Field<f64>,
     pub latency_p95: Field<f64>,
@@ -189,8 +189,16 @@ pub struct ActionProfile {
     pub mat_shape: Option<MatShape>,
 }
 
+// EffectInstance 不是 JSON 对象键；转成有序的 [实例, 画像] 列表，保留完整画像。
+fn serialize_effect_profiles<S: serde::Serializer>(
+    effects: &BTreeMap<EffectInstance, EffectProfile>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    effects.iter().collect::<Vec<_>>().serialize(serializer)
+}
+
 /// 能力画像。
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Profile {
     /// 画像描述的判断器（`model_version`）；未加载画像时为空
     pub model_id: Option<String>,
@@ -201,6 +209,7 @@ pub struct Profile {
     /// 行为承载子集的摘要：`profile_hash` 不同时，它相同就说明只改了说明文字。它不放行任何东西。
     pub behavior_hash: Option<String>,
     /// 按效应实例的分表（B60）；没有条目的实例一律未测
+    #[serde(serialize_with = "serialize_effect_profiles")]
     pub effects: BTreeMap<EffectInstance, EffectProfile>,
     /// 动作画像（`do`），按动作名
     pub actions: BTreeMap<String, ActionProfile>,

@@ -203,6 +203,14 @@ impl<'a> Interp<'a> {
                             "untrusted"
                         })),
                         "hash" => Ok(Value::text(&m.hash)),
+                        // 内容哈希不含可信状态及判断来源；标记复用必须区分它们。
+                        "mark_identity" => {
+                            let j = serde_json::to_value(m.as_ref()).expect("材料可以序列化");
+                            Ok(Value::text(&jpp_ir::key::hash_of(&[
+                                "mark-material-v1",
+                                &jpp_ir::key::canon(&j),
+                            ])))
+                        }
                         _ => err(Some("E-rt-field"), format!("Mat 没有字段 {field}"), sp),
                     },
                     Value::Exit(x) => match field {

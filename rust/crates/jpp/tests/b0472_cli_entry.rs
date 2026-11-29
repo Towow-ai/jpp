@@ -316,8 +316,12 @@ fn 料库标记遵守当前判断和切分身份() {
     fs::write(d.join("pool.json"), json!({"items": [item]}).to_string()).unwrap();
     fs::write(
         d.join("fx.json"),
-        json!({"observations": [{"on": [item], "op": "test", "text": P1,
-            "calib": "select-premise", "answer": {"Noul": 0.75}}]}).to_string(),
+        json!({"observations": [
+            {"on": [item], "op": "test", "text": P1, "calib": "select-premise", "answer": {"Noul": 0.75}},
+            {"on": [item], "op": "test", "text": P2, "calib": "select-premise", "answer": {"Noul": 0.05}},
+            {"on": [item], "op": "test", "text": P1, "calib": "select-premise", "answer": {"Noul": 0.05},
+             "labels": {"yes": "no amount", "no": "amount"}}
+        ]}).to_string(),
     ).unwrap();
     for (name, hi) in [("low", 0.60), ("high", 0.90)] {
         fs::write(d.join(format!("{name}.jpp")), format!(
@@ -325,7 +329,7 @@ fn 料库标记遵守当前判断和切分身份() {
              budget {{calls: 10, cost: 0, depth: 256}};\n\
              let pool = map(content(co).items, fn(x) {{ mat(x) }});\n\
              let r = select(purpose, pool, [{{q: \"{P1}\", line: {{declare: {{hi: {hi}, lo: 0.1}}}}}}], {{}});\n\
-             {{ids: map(r.value, fn(e) {{ content(e.item).id }}), pending: r.pending,\n\
+             {{ids: map(r.value, fn(e) {{ content(e.item).id }}), marks: map(r.value, fn(e) {{ e.marks }}), pending: r.pending,\n\
                per_layer: r.detail.per_layer, evidence: r.evidence}}\n"
         )).unwrap();
     }
@@ -337,11 +341,176 @@ fn 料库标记遵守当前判断和切分身份() {
     let same = 跑选料(&d, "low", "Purpose B.", Some("store"));
     assert_eq!(same["per_layer"][0]["reused"], 1, "{same}");
     assert_eq!(问数(&same), 0, "{same}");
+    assert_eq!(
+        same["marks"][0][0]["source_key"], first["evidence"][0],
+        "复用应保留原判断来源"
+    );
 
     let changed = 跑选料(&d, "high", "Purpose C.", Some("store"));
-    assert_eq!(changed["per_layer"][0]["unsure"], 1, "0.75 落在 0.1..0.9 内：{changed}");
+    assert_eq!(
+        changed["per_layer"][0]["unsure"], 1,
+        "0.75 落在 0.1..0.9 内：{changed}"
+    );
     assert_eq!(changed["pending"].as_array().unwrap().len(), 1, "{changed}");
     assert_eq!(changed["per_layer"][0]["reused"], 0, "{changed}");
+    let unsure_again = 跑选料(&d, "high", "Purpose D.", Some("store"));
+    assert_eq!(
+        问数(&unsure_again),
+        1,
+        "未决标记不能当已决复用：{unsure_again}"
+    );
+
+    // 即使展示用的 q 相同，实际题、题式、正反标签或校准标签变了都要重新判断。
+    for (name, question, expected_exit) in [
+        ("actual", format!("test(\"{P2}\", \"select-premise\")"), "ignore"),
+        ("form", "fill(form(\"test\", \"Does this record mention {what}?\", {calib: \"select-premise\"}), {what: \"a specific amount\"})".into(), "act"),
+        ("calib", format!("test(\"{P1}\", \"alternate-calibration\")"), "act"),
+        ("labels", format!("test(\"{P1}\", \"select-premise\", {{labels: {{yes: \"no amount\", no: \"amount\"}}}})"), "ignore"),
+    ] {
+        fs::write(d.join(format!("{name}.jpp")), format!(
+            "import \"../../lib/skeletons/select.jpp\";\n\
+             budget {{calls: 10, cost: 0, depth: 256}};\n\
+             let pool = map(content(co).items, fn(x) {{ mat(x) }});\n\
+             let r = select(purpose, pool, [{{q: \"{P1}\", question: {question}, line: {{declare: {{hi: 0.6, lo: 0.1}}}}}}], {{}});\n\
+             {{ids: map(r.value, fn(e) {{ content(e.item).id }}), pending: r.pending, per_layer: r.detail.per_layer}}"
+        )).unwrap();
+        let v = 跑选料(&d, name, "Changed identity.", Some("store"));
+        assert_eq!(问数(&v), 1, "{name} 应重新判断：{v}");
+        assert_eq!(v["per_layer"][0][expected_exit], 1, "{name}: {v}");
+    }
+
+    // 相同内容哈希、不同材料来源/可信状态不能互相冒用。
+    let literal = fs::read_to_string(d.join("low.jpp")).unwrap().replace(
+        "map(content(co).items, fn(x) { mat(x) })",
+        "[mat({id: 1, text: \"记录 1\"})]",
+    );
+    fs::write(d.join("literal.jpp"), literal).unwrap();
+    let v = 跑选料(&d, "literal", "Different provenance.", Some("store"));
+    assert_eq!(问数(&v), 1, "不同材料来源应重问：{v}");
+
+    let stopped = fs::read_to_string(d.join("low.jpp"))
+        .unwrap()
+        .replace("calls: 10", "calls: 0");
+    fs::write(d.join("stopped.jpp"), stopped).unwrap();
+    let v = 跑选料(&d, "stopped", "No budget.", Some("stopped-store"));
+    assert_eq!(
+        v["pending"].as_array().unwrap().len(),
+        1,
+        "没发出的判断应保留未决：{v}"
+    );
+    assert!(
+        !d.join("stopped-store/marks").exists(),
+        "没有观察不能生成标记"
+    );
+
+    // 旧格式、缺身份、缺来源或材料/前提内容不一致都不能直接命中。
+    let mark_path = fs::read_dir(d.join("store/marks"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let raw = fs::read_to_string(&mark_path).unwrap();
+    let original: Json = serde_json::from_str(raw.lines().next().unwrap()).unwrap();
+    for case in [
+        "legacy",
+        "missing-scope",
+        "missing-source",
+        "wrong-material",
+        "wrong-premise",
+    ] {
+        let mut old = original.clone();
+        match case {
+            "legacy" => {
+                old["q"] = json!(jpp_lib::premise_hash(P1));
+                old["v"] = json!(1);
+                old.as_object_mut().unwrap().remove("scope");
+            }
+            "missing-scope" => {
+                old.as_object_mut().unwrap().remove("scope");
+            }
+            "missing-source" => {
+                old["source_key"] = json!("");
+            }
+            "wrong-material" => {
+                old["mat"] = json!("other");
+            }
+            _ => {
+                old["premise"] = json!("other");
+            }
+        }
+        let marks = d.join(case).join("marks");
+        fs::create_dir_all(&marks).unwrap();
+        fs::write(
+            marks.join(mark_path.file_name().unwrap()),
+            format!("{old}\n"),
+        )
+        .unwrap();
+        let v = 跑选料(&d, "low", "Legacy.", Some(case));
+        assert_eq!(问数(&v), 1, "{case} 缺完整证明应重问：{v}");
+        let written = fs::read_to_string(marks.join(mark_path.file_name().unwrap())).unwrap();
+        let new_mark: Json = serde_json::from_str(written.lines().last().unwrap()).unwrap();
+        assert_eq!(
+            new_mark["first_purpose"], "Legacy.",
+            "{case} 的无效旧来源不能污染新标记：{new_mark}"
+        );
+    }
+
+    // 有原始账本缓存时，门槛变化仍走本次 cut，但无须再次调用判断器。
+    fs::create_dir_all(d.join("cache")).unwrap();
+    let seed = jpp(
+        &d,
+        &[
+            "run",
+            "low.jpp",
+            "--fixtures",
+            "fx.json",
+            "--companions",
+            "off",
+            "--purpose",
+            "Cache.",
+            "--mat",
+            "co=pool.json",
+            "--mat-store",
+            "cache-store",
+            "--ledger-out",
+            "cache/low.jsonl",
+            "--output",
+            "cache-low.json",
+        ],
+    );
+    成功(&seed);
+    fs::write(
+        d.join("empty.json"),
+        json!({"observations": []}).to_string(),
+    )
+    .unwrap();
+    let recut = jpp(
+        &d,
+        &[
+            "run",
+            "high.jpp",
+            "--fixtures",
+            "empty.json",
+            "--companions",
+            "off",
+            "--purpose",
+            "Cache.",
+            "--mat",
+            "co=pool.json",
+            "--mat-store",
+            "cache-store",
+            "--cache",
+            "cache",
+            "--output",
+            "cache-high.json",
+        ],
+    );
+    成功(&recut);
+    let report = 读(&d.join("cache-high.json"));
+    assert_eq!(report["value"]["per_layer"][0]["unsure"], 1, "{report}");
+    assert_eq!(report["cache"]["hits"]["judge"], 1, "{report}");
+    assert_eq!(report["cost"]["calls"], 0, "{report}");
     let _ = fs::remove_dir_all(&d);
 }
 

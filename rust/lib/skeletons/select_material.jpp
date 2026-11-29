@@ -7,8 +7,8 @@
 // 设计（12 料库行 B20、核心讨论结论第九、十轮、验证清单 V2-1 默认分支）：
 //   - 材料按有没有用进入判断，不按像不像；相似度只作前置压缩，由调用方在传入 pool 之前做，本库不做也不依赖；
 //   - 不问元题（「这段对判断 Q 有帮助吗」），只问字面前提题；
-//   - 每层的答案留在材料上（键 = 材料哈希 × 前提题字面），与目的无关，别的目的的程序问到同一道字面前提题时
-//     直接读到，不再发这一问（账本里少发的题）；
+//   - 每层的答案留在材料上，与目的无关；材料、题、模型、校准与切法身份都相同时才复用。
+//     旧标记缺这些身份时重新判断；改变切法时可通过宿主的读数缓存省去重复判断；
 //   - 人只给目的和范围（pool）；前提题链由人从题库指定（B50，本版不自动预处理）；
 //   - 「存活的材料对目的 Q 怎么判」是下游的事，本库只交存活材料，不替下游判。
 //
@@ -60,10 +60,14 @@ fn select_material(purpose, pool, premises, opts) {
     };
     let step = fn(acc, p) {
         let alive = acc.alive;
-        let hs = hashes_of(alive);
-        // 读：本层每份材料在这道字面前提题上有没有已决标记
+        let q = asked_q(p);
+        let identity = {question: q.mark_identity, question_hash: q.hash, form: q.form,
+                        calib: q.calib, line: line_of(p)};
+        let scoped = map(alive, fn(m) { {hash: m.hash, identity: m.mark_identity} });
+        // 读：不仅核题面，还核实际题、切法及每份材料的完整来源与可信状态。
         let found = if reuse && len(alive) > 0 {
-            content(transform("mat_marks", mat({premise: p.q, mats: hs})))
+            content(transform("mat_marks", mat({premise: p.q, identity: identity,
+                mats: scoped})))
         } else { [] };
         let hit = filter(found, fn(f) { f.found && (f.exit == "act" || f.exit == "ignore") });
         let hit_hs = map(hit, fn(f) { f.hash });
@@ -78,8 +82,9 @@ fn select_material(purpose, pool, premises, opts) {
             map(acts, fn(e) { {mat: e.item.hash, exit: "act", source_key: e.key, item: e.item} }),
             map(ignores, fn(e) { {mat: e.item.hash, exit: "ignore", source_key: e.key, item: e.item} })),
             map(unsure_ok, fn(e) { {mat: e.item.hash, exit: "unsure:" + e.cause, source_key: e.key, item: e.item} }));
+        // sieve 的结果项带有新判断来源；宿主批量索引判断前的材料身份并排除重复哈希。
         let w = if write && len(fresh) > 0 {
-            content(transform("mat_mark", mat({purpose: purpose, premise: p.q,
+            content(transform("mat_mark", mat({purpose: purpose, premise: p.q, identity: identity, mats: scoped,
                 marks: map(fresh, fn(f) { {mat: f.mat, exit: f.exit, source_key: f.source_key} })})))
         } else { {written: 0, stored: acc.stored} };
         // 本层每份材料拿到的答案，接在它此前的标记后面

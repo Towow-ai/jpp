@@ -123,6 +123,7 @@ pub const QUESTION_FIELDS: &[&str] = &[
     "scale",
     "evidence",
     "hash",
+    "mark_identity",
     "subject",
     "predicate",
     "partition",

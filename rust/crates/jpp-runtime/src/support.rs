@@ -203,6 +203,7 @@ pub const QUESTION_FIELDS: &[&str] = &[
     "scale",
     "evidence",
     "hash",
+    "mark_identity",
     "subject",
     "predicate",
     "partition",
@@ -294,6 +295,15 @@ pub(crate) fn question_field(q: &Question, field: &str) -> Option<Value> {
         "scale" => texts(&q.scale),
         "evidence" => texts(&q.evidence),
         "hash" => Value::text(&q.hash),
+        // 标记复用需要比题哈希更完整的身份：题式、校准键、答案标签、裂变和来源等
+        // 也可能改变切分或判断语义。整题序列化比手列字段更保守，新增字段默认进入身份。
+        "mark_identity" => {
+            let j = serde_json::to_value(q).expect("题可以序列化");
+            Value::text(&jpp_ir::key::hash_of(&[
+                "mark-question-v1",
+                &jpp_ir::key::canon(&j),
+            ]))
+        }
         "subject" => Value::text(q.subject()),
         "partition" => Value::text(q.partition()),
         "request" => Value::text(&q.request()),

@@ -352,6 +352,102 @@ fn 重放_零调用() {
 }
 
 #[test]
+fn 标记不能跨模型画像或校准记录误用() {
+    let store = 新库();
+    let src = r#"import "../../lib/skeletons/select.jpp";
+budget {calls: 10, cost: 0, depth: 256};
+let r = select("A", [mat({id: 1, text: "同一材料"})],
+               [{q: "同一前提？", line: {declare: {hi: 0.6, lo: 0.1}}}], {});
+{per_layer: r.detail.per_layer, evidence: r.evidence}
+"#;
+    let program = 编译(src);
+    let run = |model: &str, calib: &CalibStore, answer: f64| {
+        let calls = Cell::new(0usize);
+        let ports = Ports::new().with(common::伴随中性judge(model, |_, qs| {
+            calls.set(calls.get() + qs.len());
+            Ok(JudgeResult {
+                answers: vec![Answer::Noul(answer); qs.len()],
+                tokens: 0,
+                cost: 0.0,
+                mode_share: vec![None; qs.len()],
+                perms: vec![0; qs.len()],
+                confidence: vec![],
+            })
+        }));
+        let actions = ActionRegistry::new();
+        let mut ledger = Ledger::new();
+        let value = Session::new(ports, calib, &actions)
+            .with_companions(jpp::interp::CompanionMode::Off)
+            .with_mat_store(store.clone())
+            .run(&program, &EntryArgs::default(), &mut ledger)
+            .unwrap_or_else(|e| panic!("{}", e.render()))
+            .value_json();
+        (value, calls.get())
+    };
+
+    let empty = CalibStore::new();
+    let (a, calls) = run("model-a", &empty, 0.75);
+    assert_eq!(calls, 1);
+    assert_eq!(a["per_layer"][0]["act"], 1, "{a}");
+    let (same, calls) = run("model-a", &empty, 0.01);
+    assert_eq!(calls, 0);
+    assert_eq!(same["per_layer"][0]["reused"], 1, "{same}");
+
+    // 同哈希重复项可能各自有不同来源，不能将某一项的标记分给整组。
+    let duplicate = 编译(&src.replace(
+        "[mat({id: 1, text: \"同一材料\"})]",
+        "[mat({id: 1, text: \"同一材料\"}), mat({id: 1, text: \"同一材料\"})]",
+    ));
+    let ports = Ports::new().with(common::伴随中性judge("model-a", |_, qs| {
+        Ok(JudgeResult {
+            answers: vec![Answer::Noul(0.75); qs.len()],
+            tokens: 0,
+            cost: 0.0,
+            mode_share: vec![None; qs.len()],
+            perms: vec![0; qs.len()],
+            confidence: vec![],
+        })
+    }));
+    let actions = ActionRegistry::new();
+    let mut ledger = Ledger::new();
+    let duplicated = Session::new(ports, &empty, &actions)
+        .with_companions(jpp::interp::CompanionMode::Off)
+        .with_mat_store(store.clone())
+        .run(&duplicate, &EntryArgs::default(), &mut ledger)
+        .unwrap_or_else(|e| panic!("{}", e.render()))
+        .value_json();
+    assert_eq!(duplicated["per_layer"][0]["reused"], 0, "{duplicated}");
+    assert_eq!(duplicated["per_layer"][0]["asked"], 2, "{duplicated}");
+
+    let (different_model, calls) = run("model-b", &empty, 0.01);
+    assert_eq!(calls, 1);
+    assert_eq!(
+        different_model["per_layer"][0]["ignore"], 1,
+        "{different_model}"
+    );
+
+    let mut changed_profile = CalibStore::new();
+    changed_profile.profile.delta.value = Some((0.01, 0.01, 0.01));
+    let (different_profile, calls) = run("model-a", &changed_profile, 0.01);
+    assert_eq!(calls, 1);
+    assert_eq!(
+        different_profile["per_layer"][0]["ignore"], 1,
+        "{different_profile}"
+    );
+
+    let mut changed_calib = CalibStore::new();
+    changed_calib
+        .put("other", 0.9, 0.1, 60, "上岗", Some(0.05))
+        .unwrap();
+    let (different_calib, calls) = run("model-a", &changed_calib, 0.01);
+    assert_eq!(calls, 1);
+    assert_eq!(
+        different_calib["per_layer"][0]["ignore"], 1,
+        "{different_calib}"
+    );
+}
+
+#[test]
 fn 范围与层数上限() {
     // max_layers = 1：只走 P1 一层，reason 为 bound
     let r = 跑(
