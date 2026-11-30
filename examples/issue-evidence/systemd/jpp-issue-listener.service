@@ -13,7 +13,7 @@ EnvironmentFile=/etc/jpp-issue-listener/listener.env
 # J++ reads ~/.typesafe-key. Give this service only the configured credential.
 LoadCredential=.typesafe-key:/etc/jpp-issue-listener/jev-key
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/usr/bin/env HOME=${CREDENTIALS_DIRECTORY} /usr/bin/python3 /opt/jpp-issue-listener/current/examples/issue-evidence/listen.py --state /var/lib/jpp-issue-listener --since ${JPP_LISTEN_SINCE} --jpp /opt/jpp-issue-listener/bin/jpp --once
+ExecStart=/usr/bin/env HOME=${CREDENTIALS_DIRECTORY} /usr/bin/python3 /opt/jpp-issue-listener/current/examples/issue-evidence/listen.py --state /var/lib/jpp-issue-listener --since ${JPP_LISTEN_SINCE} --jpp /opt/jpp-issue-listener/bin/jpp --max-per-cycle 10 --once
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
