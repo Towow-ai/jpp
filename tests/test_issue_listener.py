@@ -229,7 +229,7 @@ with patch("urllib.request.build_opener", return_value=Server()):
         self.assertEqual(code, 0, err)
         self.assertEqual(self.status()['issues'][0]['status'], 'completed')
 
-    def test_a_second_process_does_not_start_while_the_state_is_locked(self):
+    def test_an_existing_lock_prevents_another_listener(self):
         github = FakeGitHub([issue(1)])
         code, _, err = self.run_once(github, '--since', ENABLED, '--max-per-cycle', '0')
         self.assertEqual(code, 0, err)
