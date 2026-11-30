@@ -28,7 +28,7 @@ ENABLED = '2026-11-30T00:00:00Z'
 
 
 def issue(number, *, labels=(), body='Description', title=None, created='2026-11-30T00:00:01Z', pr=False):
-    row = {'number': number, 'created_at': created, 'title': title or f'Issue {number}',
+    row = {'id': 100000 + number, 'number': number, 'created_at': created, 'title': title or f'Issue {number}',
            'body': body, 'labels': [{'name': name} for name in labels]}
     if pr:
         row['pull_request'] = {'url': 'https://example.invalid'}
@@ -116,6 +116,8 @@ class ListenerCommandTest(unittest.TestCase):
         self.assertEqual(snapshot['queue'], 'bug-priority')
         self.assertEqual(snapshot['title'], 'Bug')
         self.assertEqual(snapshot['body'], 'Initial description')
+        self.assertEqual(snapshot['github_id'], 100101)
+        self.assertEqual(snapshot['url'], 'https://github.com/Towow-ai/jpp/issues/101')
 
         changed = [issue(101, labels=[], title='Edited', body='Later text'), issue(102, labels=['bug'])]
         code, _, err = self.run_once(FakeGitHub(changed), '--since', ENABLED, '--max-per-cycle', '2')
