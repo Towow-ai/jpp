@@ -1,18 +1,20 @@
 """Contracts for the GitHub issue listener's command interface."""
 
 import contextlib
+import fcntl
 import importlib.util
 import io
 import json
-import multiprocessing
 import os
 from pathlib import Path
 import signal
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from unittest import mock
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlparse
 
 
@@ -83,7 +85,7 @@ class ListenerCommandTest(unittest.TestCase):
 
     def command(self, *args, github=None):
         out, err = io.StringIO(), io.StringIO()
-        with mock.patch('urllib.request.urlopen', side_effect=(github or FakeGitHub([])).open):
+        with mock.patch('urllib.request.build_opener', return_value=(github or FakeGitHub([]))):
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 code = listener.main(['--state', str(self.state), *args])
         return code, out.getvalue(), err.getvalue()
@@ -151,23 +153,37 @@ class ListenerCommandTest(unittest.TestCase):
         self.jpp.write_text('#!/usr/bin/env python3\nfrom pathlib import Path\nimport time\n'
                             f'Path({str(marker)!r}).write_text("started")\ntime.sleep(60)\n')
 
-        def run_worker():
-            os.setsid()
-            result = self.run_once(FakeGitHub([issue(1)]), '--since', ENABLED)
-            (self.root / 'worker-result').write_text(repr(result))
-
-        worker = multiprocessing.get_context('fork').Process(target=run_worker)
-        worker.start()
+        runner = '''
+import importlib.util, json, sys
+from unittest.mock import patch
+spec = importlib.util.spec_from_file_location("listener", sys.argv[1])
+listener = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(listener)
+class Response:
+    headers = {}
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+    def read(self): return json.dumps([json.loads(sys.argv[4])]).encode()
+class Server:
+    def open(self, request, timeout): return Response()
+with patch("urllib.request.build_opener", return_value=Server()):
+    sys.exit(listener.main(["--state", sys.argv[2], "--jpp", sys.argv[3],
+                            "--since", sys.argv[5], "--once"]))
+'''
+        worker = subprocess.Popen([sys.executable, '-c', runner,
+                                   str(ROOT / 'examples/issue-evidence/listen.py'), str(self.state),
+                                   str(self.jpp), json.dumps(issue(1)), ENABLED],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
         try:
             deadline = time.monotonic() + 10
-            while not marker.exists() and time.monotonic() < deadline and worker.is_alive():
+            while not marker.exists() and time.monotonic() < deadline and worker.poll() is None:
                 time.sleep(0.02)
-            details = (self.root / 'worker-result')
-            self.assertTrue(marker.exists(), details.read_text() if details.exists() else 'classification did not start')
+            diagnostic = worker.communicate()[1].decode() if worker.poll() is not None else 'classification did not start'
+            self.assertTrue(marker.exists(), diagnostic)
         finally:
-            if worker.is_alive():
+            if worker.poll() is None:
                 os.killpg(worker.pid, signal.SIGKILL)
-            worker.join(5)
+            worker.communicate(timeout=5)
 
         self.jpp.write_text(triage_contract.FAKE_JPP)
         code, _, err = self.run_once(FakeGitHub([issue(1)]))
@@ -194,6 +210,48 @@ class ListenerCommandTest(unittest.TestCase):
         after = self.status()['issues'][0]
         self.assertEqual(after['status'], 'completed')
         self.assertEqual([a['status'] for a in after['attempts']], ['failed', 'completed'])
+
+    def test_preparation_failure_is_recorded_without_blocking_other_issues(self):
+        github = FakeGitHub([issue(1), issue(2)])
+        code, _, err = self.run_once(github, '--since', ENABLED, '--max-per-cycle', '0')
+        self.assertEqual(code, 0, err)
+        # An existing attempt path prevents this issue's input from being prepared.
+        (self.state / 'runs/1/attempt-0001').mkdir(parents=True)
+        code, _, _ = self.run_once(github, '--max-per-cycle', '2')
+        self.assertNotEqual(code, 0)
+        rows = {row['number']: row for row in self.status()['issues']}
+        self.assertEqual(rows[1]['status'], 'failed')
+        self.assertEqual(rows[2]['status'], 'completed')
+        self.assertEqual(rows[1]['attempts'][0]['status'], 'failed')
+        code, _, err = self.command('--retry', '1')
+        self.assertEqual(code, 0, err)
+        code, _, err = self.run_once(github)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.status()['issues'][0]['status'], 'completed')
+
+    def test_a_second_process_does_not_start_while_the_state_is_locked(self):
+        github = FakeGitHub([issue(1)])
+        code, _, err = self.run_once(github, '--since', ENABLED, '--max-per-cycle', '0')
+        self.assertEqual(code, 0, err)
+        with (self.state / 'listener.lock').open() as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            code, _, _ = self.run_once(github)
+            self.assertNotEqual(code, 0)
+        row = self.status()['issues'][0]
+        self.assertEqual(row['status'], 'queued')
+        self.assertEqual(row['attempts'], [])
+
+    def test_rate_limit_defers_network_requests_until_the_server_retry_time(self):
+        class RateLimited:
+            def open(self, request, timeout):
+                raise HTTPError(request.full_url, 429, 'rate limited', {'Retry-After': '300'}, None)
+
+        code, _, _ = self.run_once(RateLimited(), '--since', ENABLED, '--max-per-cycle', '0')
+        self.assertNotEqual(code, 0)
+        # This source would fail if contacted while the server's retry delay is active.
+        code, _, err = self.run_once(FakeGitHub([], fail_page=1), '--max-per-cycle', '0')
+        self.assertEqual(code, 0, err)
+        self.assertIsNotNone(self.status()['backoff_until'])
 
     def test_start_time_is_persistent_and_cannot_be_changed(self):
         code, _, err = self.run_once(FakeGitHub([]))
