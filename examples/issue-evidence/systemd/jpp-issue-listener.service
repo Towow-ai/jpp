@@ -1,0 +1,23 @@
+[Unit]
+Description=Classify new Towow-ai/jpp issues
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=jpp-issue-listener
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/jpp-issue-listener/listener.env
+# J++ reads ~/.typesafe-key. Give this service only the configured credential.
+LoadCredential=.typesafe-key:/etc/jpp-issue-listener/jev-key
+Environment=HOME=%d
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/jpp-issue-listener/current/examples/issue-evidence/listen.py --state /var/lib/jpp-issue-listener --since ${JPP_LISTEN_SINCE} --jpp /opt/jpp-issue-listener/bin/jpp --once
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

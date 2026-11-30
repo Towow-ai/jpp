@@ -1,0 +1,11 @@
+[Unit]
+Description=Poll GitHub for new J++ issues
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=2min
+AccuracySec=5s
+Unit=jpp-issue-listener.service
+
+[Install]
+WantedBy=timers.target
