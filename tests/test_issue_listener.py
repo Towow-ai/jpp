@@ -4,8 +4,12 @@ import contextlib
 import importlib.util
 import io
 import json
+import multiprocessing
+import os
 from pathlib import Path
+import signal
 import tempfile
+import time
 import unittest
 from unittest import mock
 from urllib.error import URLError
@@ -135,9 +139,40 @@ class ListenerCommandTest(unittest.TestCase):
         code, _, _ = self.run_once(FakeGitHub(rows, fail_page=2), '--since', ENABLED, '--max-per-cycle', '0')
         self.assertNotEqual(code, 0)
         self.assertEqual([r['number'] for r in self.status()['issues']], [1])
-        code, _, err = self.run_once(FakeGitHub(rows), '--max-per-cycle', '0')
+        # Page one is no longer available, so recovery must continue at page two.
+        code, _, err = self.run_once(FakeGitHub(rows, fail_page=1), '--max-per-cycle', '0')
         self.assertEqual(code, 0, err)
         self.assertEqual([r['number'] for r in self.status()['issues']], [1, 101])
+
+    def test_killed_listener_marks_inflight_attempt_interrupted_without_rerunning_it(self):
+        marker = self.root / 'started'
+        self.jpp.write_text('#!/usr/bin/env python3\nfrom pathlib import Path\nimport time\n'
+                            f'Path({str(marker)!r}).write_text("started")\ntime.sleep(60)\n')
+
+        def run_worker():
+            os.setsid()
+            result = self.run_once(FakeGitHub([issue(1)]), '--since', ENABLED)
+            (self.root / 'worker-result').write_text(repr(result))
+
+        worker = multiprocessing.get_context('fork').Process(target=run_worker)
+        worker.start()
+        try:
+            deadline = time.monotonic() + 10
+            while not marker.exists() and time.monotonic() < deadline and worker.is_alive():
+                time.sleep(0.02)
+            details = (self.root / 'worker-result')
+            self.assertTrue(marker.exists(), details.read_text() if details.exists() else 'classification did not start')
+        finally:
+            if worker.is_alive():
+                os.killpg(worker.pid, signal.SIGKILL)
+            worker.join(5)
+
+        self.jpp.write_text(triage_contract.FAKE_JPP)
+        code, _, err = self.run_once(FakeGitHub([issue(1)]))
+        self.assertEqual(code, 0, err)
+        row = self.status()['issues'][0]
+        self.assertEqual(row['status'], 'interrupted')
+        self.assertEqual([attempt['status'] for attempt in row['attempts']], ['interrupted'])
 
     def test_failed_classification_is_preserved_and_requires_explicit_retry(self):
         self.jpp.write_text('#!/usr/bin/env python3\nraise SystemExit(1)\n')
